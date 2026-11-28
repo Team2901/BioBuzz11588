@@ -52,7 +52,7 @@ public class RI5WTeleop extends OpMode {
 
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
-        robot.transfer.setTargetPositionTolerance(TRANSFER_TOLERANCE);
+        robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
 
         //initialize camera or throw an error if it fails.
         try{
@@ -156,10 +156,10 @@ public class RI5WTeleop extends OpMode {
         if (gamepad1.xWasPressed()) { // equal to the square buttons on new controller
             if (transferState == 1) {
                 transferState = 2;
-                robot.moveTransfer(TRANSFER_POS_2);
+                robot.transfer.moveTransfer(TRANSFER_POS_2);
             } else {
                 transferState = 1;
-                robot.moveTransfer(TRANSFER_POS_1);
+                robot.transfer.moveTransfer(TRANSFER_POS_1);
             }
         }
         if(servoForPollen){
@@ -175,10 +175,10 @@ public class RI5WTeleop extends OpMode {
         if (gamepad1.rightBumperWasPressed()) {
             if (transferState == 2) {
                 transferState = 3;
-                robot.moveTransfer(TRANSFER_POS_3);
+                robot.transfer.moveTransfer(TRANSFER_POS_3);
             } else if (transferState == 3) {
                 transferState = 2;
-                robot.moveTransfer(TRANSFER_POS_2);
+                robot.transfer.moveTransfer(TRANSFER_POS_2);
             }
         }
 
@@ -214,9 +214,9 @@ public class RI5WTeleop extends OpMode {
         telemetry.addData("Joystick Angle", Math.toDegrees(joyStickAngle));
         telemetry.addData("Move Angle", Math.toDegrees(moveAngle));
         telemetry.addData("turningPower", turningPower);
-        telemetry.addData("transfer current pos", robot.transfer.getCurrentPosition());
-        telemetry.addData("transfer target pos", robot.transfer.getTargetPosition());
-        telemetry.addData("transfer busy", robot.transfer.isBusy());
+        telemetry.addData("transfer current pos", robot.transfer.transferMotor.getCurrentPosition());
+        telemetry.addData("transfer target pos", robot.transfer.transferMotor.getTargetPosition());
+        telemetry.addData("transfer busy", robot.transfer.transferMotor.isBusy());
         if (robot.pollenPosition) {
             telemetry.addLine("pollen pickup ready");
         } else {

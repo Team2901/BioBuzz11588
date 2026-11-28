@@ -18,6 +18,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.utilities.ConfigUtilities;
 
+import java.util.ArrayList;
+
 @Configurable
 public class Hardware {
 
@@ -29,7 +31,7 @@ public class Hardware {
     public Turret turret;
     public DcMotorEx launcher; // CH - 2
     public DcMotorEx intake; // EH - 2
-    public DcMotorEx transfer; // EH - 3
+    public Transfer transfer; // EH - 3
     public Servo intakeServo; // CH - 0
     public Servo launchServo; // CH - 1
 
@@ -86,6 +88,9 @@ public class Hardware {
     public void init(HardwareMap hardwareMap, Telemetry _telemetry) {
         telemetry = _telemetry;
         turret = new Turret(hardwareMap, _telemetry);
+        ArrayList<TransferPosition> positions = new ArrayList<>();
+        positions.add(new TransferPosition("CLOSED", 150));
+        transfer = new Transfer(hardwareMap, _telemetry, positions);
         //initializes necessary motors
         try {
             limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
@@ -133,14 +138,6 @@ public class Hardware {
             launcher = new MockDcMotor();
             telemetry.addLine("Can't find launcher: making a mock");
         }
-
-        try {
-            transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        } catch (IllegalArgumentException e) {
-            transfer = new MockDcMotor();
-            telemetry.addLine("Can't find transfer: making a mock");
-        }
-
         try {
             intakeServo = hardwareMap.get(Servo.class, "intakeServo");
         } catch (IllegalArgumentException e) {
@@ -175,7 +172,7 @@ public class Hardware {
         backRight.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launcher.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        transfer.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        transfer.transferMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -183,7 +180,7 @@ public class Hardware {
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // launcher floats so it strain the motor when spinning down
-        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         /* This may not be necessary, but exists so that when using coachbot the wheels go
          * in the correct direction. The reveres wheels may need to change as the drive base
@@ -690,10 +687,5 @@ public class Hardware {
         frontRight.setPower(0);
         backLeft.setPower(0);
         backRight.setPower(0);
-    }
-    public void moveTransfer(int target){
-        transfer.setTargetPosition(target);
-        transfer.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        transfer.setPower(1);
     }
 }

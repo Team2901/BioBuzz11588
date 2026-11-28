@@ -46,7 +46,7 @@ public class LauncherTest extends OpMode {
 
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
-        robot.transfer.setTargetPositionTolerance(TRANSFER_TOLERANCE);
+        robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
     }
 
     @Override
@@ -102,12 +102,12 @@ public class LauncherTest extends OpMode {
             double leftJoyY = -gamepad1.left_stick_y;
 
             if (Math.abs(leftJoyY) > 0.1) {
-                robot.transfer.setPower(leftJoyY * TRANSFER_POWER_MULTIPLIER);
-                robot.transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                robot.transfer.transferMotor.setPower(leftJoyY * TRANSFER_POWER_MULTIPLIER);
+                robot.transfer.transferMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             }
             // ensure power set to zero once joystick is stopped being pressed
-            else if (robot.transfer.getMode() == DcMotor.RunMode.RUN_USING_ENCODER) {
-                robot.transfer.setPower(0);
+            else if (robot.transfer.transferMotor.getMode() == DcMotor.RunMode.RUN_USING_ENCODER) {
+                robot.transfer.transferMotor.setPower(0);
             }
         }
 
@@ -124,9 +124,9 @@ public class LauncherTest extends OpMode {
         // Telemetry
         telemetry.addData("Target launcher Velocity: ", launcherVelocity);
         telemetry.addData("Current launcher Velocity: ", robot.launcher.getVelocity());
-        telemetry.addData("transfer current pos", robot.transfer.getCurrentPosition());
-        telemetry.addData("transfer target pos", robot.transfer.getTargetPosition());
-        telemetry.addData("transfer busy", robot.transfer.isBusy());
+        telemetry.addData("transfer current pos", robot.transfer.transferMotor.getCurrentPosition());
+        telemetry.addData("transfer target pos", robot.transfer.transferMotor.getTargetPosition());
+        telemetry.addData("transfer busy", robot.transfer.transferMotor.isBusy());
         telemetry.addData("Launch Servo Position", launchServoPosition);
         telemetry.addData("Launch Servo Mode" , launchServoPosition == POLLEN_POSITION ? "pollen" : "nectar");
 
@@ -137,8 +137,8 @@ public class LauncherTest extends OpMode {
     //every transfer state calls the same code to set target position,
     //then the mode, then the power
     public void moveTransfer(int target){
-        robot.transfer.setTargetPosition(target);
-        robot.transfer.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.transfer.setPower(TRANSFER_POWER_MULTIPLIER);
+        robot.transfer.transferMotor.setTargetPosition(target);
+        robot.transfer.transferMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.transfer.transferMotor.setPower(TRANSFER_POWER_MULTIPLIER);
     }
 }
