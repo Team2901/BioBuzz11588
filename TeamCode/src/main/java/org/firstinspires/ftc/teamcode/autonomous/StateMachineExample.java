@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.autonomous.StateMachine.State;
 import org.firstinspires.ftc.teamcode.autonomous.StateMachine.StateMachine;
+import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
 import java.util.ArrayList;
 
@@ -58,6 +59,10 @@ abstract class BaseState extends State {
 
     public BaseState() {
 
+    }
+
+    public BaseState(Hardware robot, Gamepad gamepad1, Telemetry telemetry) {
+        super();
     }
 
     public abstract void enter();

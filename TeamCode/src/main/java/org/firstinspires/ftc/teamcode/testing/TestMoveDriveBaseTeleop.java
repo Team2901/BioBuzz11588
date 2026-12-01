@@ -23,7 +23,7 @@ public class TestMoveDriveBaseTeleop extends OpMode {
     @Override
     public void loop() {
         //robot.update();
-        robot.pinpoint.update();
+        robot.update();
         Pose2D currentPose = robot.pinpoint.getPosition();
 
         double leftJoyY = -gamepad1.left_stick_y;

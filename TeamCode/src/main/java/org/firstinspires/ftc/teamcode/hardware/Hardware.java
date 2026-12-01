@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.utilities.ConfigUtilities;
 
 @Configurable
 public class Hardware {
-
+    public final static String COACH_BOT = "coachbot 2901 26-27";
     //Config comments updated 10/12/26
     public DcMotorEx frontLeft; // EH - 0
     public DcMotorEx backLeft; // EH - 1
@@ -190,7 +190,7 @@ public class Hardware {
          * changes.
          */
         String configurationName = ConfigUtilities.getRobotConfigurationName();
-        if (configurationName.equals("coachbot 2901 26-27")) {
+        if (configurationName.equals(COACH_BOT)) {
             frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
             backRight.setDirection(DcMotorSimple.Direction.REVERSE);
         } else {
@@ -208,7 +208,7 @@ public class Hardware {
         intake.setPower(0);
         launcher.setPower(0);
 
-        if (configurationName.equals("coachbot 2901 24-25")) {
+        if (configurationName.equals(COACH_BOT)) {
             // Use the new RevHubOrientationOnRobot classes to describe how the control hub is mounted on the robot.
             // For the coach bot its mounted Backward / usb cable on the right (as seen from back of robot)
             // Doc: https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Universal-IMU-Interface
