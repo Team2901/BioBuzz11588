@@ -23,7 +23,7 @@ import java.util.ArrayList;
 @Autonomous(name = "StateMachineAuto")
 public class StateMachineAuto extends OpMode {
     //TODO find where located
-    private final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,63.16,-63.10, AngleUnit.DEGREES,-90);
+    private final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-62.10, AngleUnit.DEGREES,-90);
     private final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,60.55,-12.93, AngleUnit.DEGREES,-90);
     private final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,22.99,-58.46, AngleUnit.DEGREES,-90);
     private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-22.12,-60.84, AngleUnit.DEGREES,-90);
@@ -82,6 +82,9 @@ class MoveToState extends BaseAbstractState {
         return "MoveTo " + label;
     }
 
+    //TODO change parameters so the function sets done to true when it is finished moving
+    //TODO change update to return void
+
     @Override
     public boolean update() {
         if (gamepad1.bWasPressed()) {
@@ -93,7 +96,7 @@ class MoveToState extends BaseAbstractState {
             telemetry.addLine("Press B when done moving.");
 
         }
-        return false;
+            return false;
     }
 
     @Override
