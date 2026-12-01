@@ -90,24 +90,24 @@ public class ShootingStateMachine {
         }
         @Override
         public void enter() {
-            if(robot.transfer.getTargetPosition() != TRANSFER_POS_2) {
+            if(robot.transfer.transferMotor.getTargetPosition() != TRANSFER_POS_2) {
                 transferAtPos2 = true;
             }else{
                 transferAtPos2 = false;
             }
 
             if (transferAtPos2) {
-                robot.transfer.setTargetPosition(TRANSFER_POS_2);
+                robot.transfer.transferMotor.setTargetPosition(TRANSFER_POS_2);
             } else {
-                robot.transfer.setTargetPosition(TRANSFER_POS_1);
+                robot.transfer.transferMotor.setTargetPosition(TRANSFER_POS_1);
             }
-            robot.transfer.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.transfer.setPower(1);
+            robot.transfer.transferMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            robot.transfer.transferMotor.setPower(1);
         }
 
         @Override
         public boolean update() {
-            telemetry.addData("currentPosition: ", robot.transfer.getCurrentPosition());
+            telemetry.addData("currentPosition: ", robot.transfer.transferMotor.getCurrentPosition());
             telemetry.addData("transferAtPos2: ", transferAtPos2);
             super.update();
             return false;
@@ -116,9 +116,9 @@ public class ShootingStateMachine {
         @Override
         public boolean isEnded() {
             if(transferAtPos2){
-                return robot.transfer.getCurrentPosition()<TRANSFER_POS_2+10 && robot.transfer.getCurrentPosition()>TRANSFER_POS_2-10;
+                return robot.transfer.transferMotor.getCurrentPosition()<TRANSFER_POS_2+10 && robot.transfer.transferMotor.getCurrentPosition()>TRANSFER_POS_2-10;
             }else{
-                return robot.transfer.getCurrentPosition()<TRANSFER_POS_1+10 && robot.transfer.getCurrentPosition()>TRANSFER_POS_1-10;
+                return robot.transfer.transferMotor.getCurrentPosition()<TRANSFER_POS_1+10 && robot.transfer.transferMotor.getCurrentPosition()>TRANSFER_POS_1-10;
             }
         }
     }

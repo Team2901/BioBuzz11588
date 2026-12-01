@@ -66,7 +66,6 @@ public class Turret {
      */
     public void update(Pose2D robotPoseRelField) {
         // Step 1: choose target pose for turret to aim at
-        // TODO implement step H
         int x;
         int y;
         if(robotPoseRelField.getX(DistanceUnit.INCH) >= 0){
