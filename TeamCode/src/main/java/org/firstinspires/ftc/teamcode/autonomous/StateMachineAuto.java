@@ -34,11 +34,13 @@ public class StateMachineAuto extends OpMode {
 
     @Override
     public void init() {
+        robot.init(hardwareMap, telemetry);
         MoveToState moveToGarden = new MoveToState(robot,gamepad1,telemetry,GARDEN_POSE,"GardenPose", INTAKE_ON);
         ShootBallsState shootBalls = new ShootBallsState(robot,gamepad1,telemetry);
         MoveToState moveToShootingLocation = new MoveToState(robot,gamepad1,telemetry,NEAR_SHOOTING_POSE, "Shooting location ", INTAKE_OFF);
         MoveToState moveToNearFlower = new MoveToState(robot,gamepad1,telemetry,NEAR_FLOWER_POSE, "Near flower", INTAKE_ON);
         MoveToState moveToParkingZone = new MoveToState(robot,gamepad1,telemetry,PARKING_POSE, "Parking zone ", INTAKE_OFF);
+        MoveToState moveToSecondShootingLocation = new MoveToState(robot, gamepad1, telemetry, NEAR_SHOOTING_POSE, "Second Shooting location", INTAKE_OFF);
 
         ArrayList<State> listOfStates = new ArrayList<State>();
         listOfStates.add(shootBalls);
@@ -46,7 +48,7 @@ public class StateMachineAuto extends OpMode {
         listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
         listOfStates.add(moveToNearFlower);
-        listOfStates.add(moveToShootingLocation);
+        listOfStates.add(moveToSecondShootingLocation);
         listOfStates.add(shootBalls);
         listOfStates.add(moveToParkingZone);
         stateMachine = new StateMachine(listOfStates);
@@ -60,6 +62,7 @@ public class StateMachineAuto extends OpMode {
     public void loop() {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
+        robot.turret.update(robot.pinpoint.getPosition());
         stateMachine.update();
     }
 }
