@@ -18,7 +18,7 @@ public class TestTransfer extends OpMode {
         ArrayList<TransferPosition> positions = new ArrayList<>();
         positions.add(MIDDLE);
         positions.add(RIDDLE);
-        testTransfer = new Transfer(this.hardwareMap, telemetry, positions, 1);
+        testTransfer = new Transfer(this.hardwareMap, telemetry, positions,-1);
     }
 
     @Override
@@ -32,7 +32,7 @@ public class TestTransfer extends OpMode {
         }
 
         if(gamepad1.yWasPressed()){
-            testTransfer.MoveToNext();
+            testTransfer.moveToNext();
         }
 
         if(gamepad1.xWasPressed()){
