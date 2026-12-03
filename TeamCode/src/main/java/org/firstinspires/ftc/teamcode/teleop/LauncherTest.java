@@ -89,12 +89,12 @@ public class LauncherTest extends OpMode {
         }
         // basically says "if at 2 and button is pressed, go to 3. If not at 2 and button is pressed, go to 2"
         else if (gamepad1.rightBumperWasPressed()) {
-            if (transferState == 2) {
+            if (transferState == 1) {
                 transferState = 3;
                 moveTransfer(SHOOT_3);
             } else if (transferState == 3) {
-                transferState = 2;
-                moveTransfer(CLOSE_2);
+                transferState = 1;
+                moveTransfer(START_1);
             }
         }
         // use left joystick to freely move the transfer
