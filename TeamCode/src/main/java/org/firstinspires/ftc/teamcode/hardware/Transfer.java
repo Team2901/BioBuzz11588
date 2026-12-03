@@ -51,31 +51,56 @@ public class Transfer {
     public int getMotorPosition(){
         return transferMotor.getCurrentPosition();
     }
+
+    /**
+     * Checks if the incoming value of i represents an entry in the positions list.
+     * @param i The index to check.
+     * @return Returns whether the index i exists within the positions list.
+     */
     public boolean checkInBounds(int i){
         return i >= 0 && i < positions.size();
     }
     public void moveToNext(){
-        MoveToN(positionIndex+1);
+        moveToN(positionIndex+1);
     }
     public void goToStart(){
-        MoveToN(0);
+        moveToN(0);
     }
     public void goToEnd(){
-        MoveToN(positions.size()-1);
+        moveToN(positions.size()-1);
     }
     public void MoveToPrevious(){
-        MoveToN(positionIndex-1);
+        moveToN(positionIndex-1);
     }
-    public void MoveToN(int n){
+
+    /**
+     * Checks if n is in bounds and if so moves the transfer to the n index in positions list.
+     * @param n The target index in the positions list.
+     *
+     */
+    public void moveToN(int n){
         if(!checkInBounds(n)){
             return;
         }
         positionIndex = n;
         moveTransfer(positions.get(positionIndex).getValue());
     }
+
+    /**
+     * Sets the robot in motion to the target position in run to position mode at max motor power.
+     * @param target Target encoder tick value.
+     */
     public void moveTransfer(int target){
         transferMotor.setTargetPosition(target);
         transferMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         transferMotor.setPower(1);
+    }
+
+    /**
+     *
+     * @return Whether the robot is in the process of moving to the target position.
+     */
+    public boolean isMoving(){
+        return transferMotor.isBusy();
     }
 }

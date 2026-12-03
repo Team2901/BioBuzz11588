@@ -40,7 +40,6 @@ public class StateMachineAuto extends OpMode {
         MoveToState moveToShootingLocation = new MoveToState(robot,gamepad1,telemetry,NEAR_SHOOTING_POSE, "Shooting location ", INTAKE_OFF);
         MoveToState moveToNearFlower = new MoveToState(robot,gamepad1,telemetry,NEAR_FLOWER_POSE, "Near flower", INTAKE_ON);
         MoveToState moveToParkingZone = new MoveToState(robot,gamepad1,telemetry,PARKING_POSE, "Parking zone ", INTAKE_OFF);
-        MoveToState moveToSecondShootingLocation = new MoveToState(robot, gamepad1, telemetry, NEAR_SHOOTING_POSE, "Second Shooting location", INTAKE_OFF);
 
         ArrayList<State> listOfStates = new ArrayList<State>();
         listOfStates.add(shootBalls);
@@ -48,7 +47,7 @@ public class StateMachineAuto extends OpMode {
         listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
         listOfStates.add(moveToNearFlower);
-        listOfStates.add(moveToSecondShootingLocation);
+        listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
         listOfStates.add(moveToParkingZone);
         stateMachine = new StateMachine(listOfStates);
@@ -82,21 +81,10 @@ class MoveToState extends BaseAbstractState {
         return "MoveTo " + label;
     }
 
-    //TODO change parameters so the function sets done to true when it is finished moving
-    //TODO change update to return void
-
     @Override
-    public boolean update() {
-        if (gamepad1.bWasPressed()) {
-            telemetry.addLine("B button was pressed.");
-            done = true;
-        } else {
-            Pose2D currentPose = this.robot.pinpoint.getPosition();
-            robot.moveTowardsRelField(this.pose, currentPose);
-            telemetry.addLine("Press B when done moving.");
-
-        }
-            return false;
+    public void update() {
+        Pose2D currentPose = this.robot.pinpoint.getPosition();
+        robot.moveTowardsRelField(this.pose, currentPose);
     }
 
     @Override
@@ -106,7 +94,7 @@ class MoveToState extends BaseAbstractState {
 
     @Override
     public boolean isEnded() {
-        return done;
+        return !robot.isDriveBusy();
     }
 }
 
@@ -126,7 +114,7 @@ class ShootBallsState extends BaseAbstractState {
 
     @SuppressLint("DefaultLocal")
     @Override
-    public boolean update() {
+    public void update() {
         if (timer.seconds() > 5) {
             telemetry.addLine("Shoot balls.");
             done = true;
@@ -135,10 +123,10 @@ class ShootBallsState extends BaseAbstractState {
             telemetry.addLine(String.format("Balls will be done shooting in %f seconds.", countdown));
 
         }
-        return false;
     }    @Override
     public void enter() {
-
+        done = false;
+        timer.reset();
     }
 
     @Override

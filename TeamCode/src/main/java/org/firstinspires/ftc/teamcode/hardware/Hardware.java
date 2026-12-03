@@ -24,6 +24,7 @@ import java.util.ArrayList;
 public class Hardware {
     public final static String COACH_BOT = "coachbot 2901 26-27";
     //Config comments updated 10/12/26
+    public final static double DRIVE_MOTOR_STALL_POWER = 0.01;
     public DcMotorEx frontLeft; // EH - 0
     public DcMotorEx backLeft; // EH - 1
     public DcMotorEx frontRight; // CH - 0
@@ -506,7 +507,21 @@ public class Hardware {
                 Math.max(Math.max(frontLeftPower, frontRightPower),
                         Math.max(backLeftPower, backRightPower)), 1);
 
-        // Step 3. Set power on all 4 motors.
+        //Step 3. Check for stall speed
+        if(Math.abs(frontLeftPower) <= DRIVE_MOTOR_STALL_POWER){
+            frontLeftPower = 0;
+        }
+        if(Math.abs(frontRightPower) <= DRIVE_MOTOR_STALL_POWER){
+            frontRightPower = 0;
+        }
+        if(Math.abs(backLeftPower) <= DRIVE_MOTOR_STALL_POWER){
+            backLeftPower = 0;
+        }
+        if(Math.abs(backRightPower) <= DRIVE_MOTOR_STALL_POWER){
+            backRightPower = 0;
+        }
+
+        // Step 4. Set power on all 4 motors.
         frontLeft.setPower(frontLeftPower / max);
         frontRight.setPower(frontRightPower / max);
         backLeft.setPower(backLeftPower / max);
@@ -628,7 +643,11 @@ public class Hardware {
 
     // Checks robot is currently moving
     public boolean isDriveBusy() {
-        return frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy();
+        if(frontLeft.getMode() == DcMotor.RunMode.RUN_TO_POSITION){
+            return frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy();
+        }
+        return (frontLeft.getPower() != 0) || (frontRight.getPower() != 0)
+                || (backLeft.getPower() != 0) || (backRight.getPower() != 0);
     }
 
     // Autonomously moves robot by calculating necessary encoder ticks to move to input position.

@@ -182,10 +182,9 @@ public class StateMachine {
         }
 
         @Override
-        public boolean update() {
+        public void update() {
             super.update();
             follower.update();
-            return false;
         }
     }
 }

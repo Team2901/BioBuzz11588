@@ -89,14 +89,13 @@ class TakeOutTrashState extends BaseState {
         done = false;
     }
 
-    public boolean update() {
+    public void update() {
         if (gamepad1.aWasPressed()) {
             telemetry.addLine("A button was pressed.");
             done = true;
         } else {
             telemetry.addLine("Press A when done Taking out the trash.");
         }
-        return false;
     }
 
     @Override
@@ -124,7 +123,7 @@ class CleanCounterState extends BaseState {
     }
 
     @Override
-    public boolean update() {
+    public void update() {
         if (gamepad1.bWasPressed()) {
             telemetry.addLine("B button was pressed.");
             done = true;
@@ -132,7 +131,6 @@ class CleanCounterState extends BaseState {
             telemetry.addLine("Press B when done cleaning the counter.");
 
         }
-        return false;
     }
 
     @Override
@@ -162,7 +160,7 @@ class DoDishesState extends BaseState {
 
     @SuppressLint("DefaultLocale")
     @Override
-    public boolean update() {
+    public void update() {
         if (timer.seconds() > 5) {
             telemetry.addLine("Timer's up, dishes are done.");
             done = true;
@@ -171,7 +169,6 @@ class DoDishesState extends BaseState {
             telemetry.addLine(String.format("Dishes will be done in %f seconds.", countdown));
 
         }
-        return false;
     }
 
     @Override
@@ -200,7 +197,7 @@ class MopFloor extends BaseState {
     }
 
     @Override
-    public boolean update() {
+    public void update() {
         if (gamepad1.xWasPressed()) {
             telemetry.addLine("X button was pressed.");
             done = true;
@@ -208,7 +205,6 @@ class MopFloor extends BaseState {
             telemetry.addLine("Press X when done mopping the floor.");
 
         }
-        return false;
     }
 
     @Override

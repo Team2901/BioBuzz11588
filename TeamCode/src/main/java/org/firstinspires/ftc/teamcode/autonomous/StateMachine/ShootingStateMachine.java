@@ -106,11 +106,10 @@ public class ShootingStateMachine {
         }
 
         @Override
-        public boolean update() {
+        public void update() {
             telemetry.addData("currentPosition: ", robot.transfer.transferMotor.getCurrentPosition());
             telemetry.addData("transferAtPos2: ", transferAtPos2);
             super.update();
-            return false;
         }
 
         @Override

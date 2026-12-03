@@ -48,7 +48,7 @@ public class TestTransfer extends OpMode {
         }
 
         if(gamepad1.dpadRightWasPressed()){
-            testTransfer.MoveToN(1);
+            testTransfer.moveToN(1);
         }
     }
 }
