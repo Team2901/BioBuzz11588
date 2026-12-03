@@ -21,6 +21,7 @@ public class QualTeleop extends OpMode {
     boolean launcherOn = false;
     boolean intakeOn = false;
     boolean servoForPollen = true;
+    boolean turretOverride = false;
     public int START_1 = 0;
     public int CLOSE_2 = 150;
     public int SHOOT_3 = 1050;
@@ -181,11 +182,19 @@ public class QualTeleop extends OpMode {
         }
 
 
-        // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter clockwise or clockwise)
+        // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter-clockwise or clockwise)
         // else if gamepad2 left stick is pressed, turn the turret to face that direction (relative to the field)
         // else turn the turret to face the origin of the field (0,0,0)
-        LLResult llResult = limelight3A!=null? limelight3A.getLatestResult():null;
-        double joystick2Angle = Math.toDegrees(Math.atan2(gamepad2.right_stick_y, gamepad2.right_stick_x));
+        double joystick2Angle = Math.toDegrees(Math.atan2(-gamepad2.right_stick_y, gamepad2.right_stick_x));
+        if (gamepad2.aWasPressed()) {
+            turretOverride = !turretOverride;
+        }
+        if (turretOverride){
+            if (Math.hypot(gamepad2.right_stick_x, gamepad2.right_stick_y) > 0.01) {
+                robot.turret.turnTowardsRelRobot(joystick2Angle);
+            }
+        }
+
         telemetry.addData("JoystickAngle", "%.2f", joystick2Angle);
         //turret.turretMotor.setPower(gamepad2.right_stick_x);
         telemetry.addData("Right stick X", gamepad2.right_stick_x);
@@ -193,6 +202,8 @@ public class QualTeleop extends OpMode {
                 currentPose.getX(DistanceUnit.INCH),
                 currentPose.getY(DistanceUnit.INCH),
                 currentPose.getHeading(AngleUnit.DEGREES));
+
+        LLResult llResult = limelight3A!=null? limelight3A.getLatestResult():null;
         if (llResult != null && llResult.isValid()){
             Pose3D botPose = llResult.getBotpose_MT2();
             //double distance = getDistanceFromTag(llResult.getTa());
