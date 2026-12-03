@@ -46,7 +46,7 @@ public class Transfer {
         telemetry = _telemetry;
         positions = _positions;
         positions.add(0,START);
-        positions.add(positions.size()-1, END);
+        positions.add(positions.size(), END);
         positionIndex = 0;
         try {
             transferMotor = _hardwareMap.get(DcMotorEx.class, "motor");

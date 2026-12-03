@@ -14,8 +14,10 @@ public class TestTransfer extends OpMode {
     @Override
     public void init() {
         TransferPosition MIDDLE = new TransferPosition("MIDDLE", 525);
+        TransferPosition RIDDLE = new TransferPosition("RIDDLE", 725);
         ArrayList<TransferPosition> positions = new ArrayList<>();
         positions.add(MIDDLE);
+        positions.add(RIDDLE);
         testTransfer = new Transfer(this.hardwareMap, telemetry, positions, 1);
     }
 
