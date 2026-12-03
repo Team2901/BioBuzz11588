@@ -69,7 +69,7 @@ public class Transfer {
     public void goToEnd(){
         moveToN(positions.size()-1);
     }
-    public void MoveToPrevious(){
+    public void moveToPrevious(){
         moveToN(positionIndex-1);
     }
 

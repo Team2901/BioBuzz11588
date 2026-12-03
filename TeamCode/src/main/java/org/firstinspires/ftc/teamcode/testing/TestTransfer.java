@@ -44,7 +44,7 @@ public class TestTransfer extends OpMode {
         }
 
         if(gamepad1.dpadUpWasPressed()){
-            testTransfer.MoveToPrevious();
+            testTransfer.moveToPrevious();
         }
 
         if(gamepad1.dpadRightWasPressed()){
