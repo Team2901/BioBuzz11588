@@ -25,7 +25,7 @@ public class QualTeleop extends OpMode {
     boolean turretOverride = false;
     public int START_1 = 0;
     public int CLOSE_2 = 150;
-    public int SHOOT_3 = 950; //from 1050
+    public int SHOOT_3 = 1050;
     public int TRANSFER_TOLERANCE = 10;
     public int transferState = 1;
     public int launcherVelocityIncrement = 25;
@@ -169,7 +169,7 @@ public class QualTeleop extends OpMode {
         }
 
         if (intakeOn) {
-            robot.intake.setPower(0.9);
+            robot.intake.setPower(0.95);
         } else {
             robot.intake.setPower(0);
         }

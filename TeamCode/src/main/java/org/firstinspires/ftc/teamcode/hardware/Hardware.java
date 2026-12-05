@@ -43,7 +43,7 @@ public class Hardware {
     //RevHub orientation necessary for an usage of IMU
 
 
-    public static double defaultVelocity = 1500;
+    public static double defaultVelocity = 4000;
     public double overrideVelocity = defaultVelocity;
 
     public IMU imu;
