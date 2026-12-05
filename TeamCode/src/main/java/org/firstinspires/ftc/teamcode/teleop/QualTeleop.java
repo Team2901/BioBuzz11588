@@ -50,10 +50,10 @@ public class QualTeleop extends OpMode {
         telemetry.addData("RB", "transfer pos 1 & 3");
         telemetry.addData("RT", "launcher");
         telemetry.addData("LT", "intake on/off");
-        telemetry.addData("B", "reverse intake direction");
-        telemetry.addData("Y", "Increases launcher velocity by 25");
-        telemetry.addData("A", "Decreases launcher velocity by 25");
-        telemetry.addData("X", "makes robot move toward pos (0, 0, 0)");
+        telemetry.addData("B(o)", "reverse intake direction");
+        telemetry.addData("Y(△)", "Increases launcher velocity by 25");
+        telemetry.addData("A(х)", "Decreases launcher velocity by 25");
+        telemetry.addData("X(□)", "makes robot move toward pos (0, 0, 0)");
         telemetry.addLine();
         telemetry.addLine("Gamepad 2");
         telemetry.addData("Dpad Right", "increases turret position by 25");

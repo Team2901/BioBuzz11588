@@ -39,11 +39,11 @@ public class RI5WTeleop extends OpMode {
         telemetry.addData("Right Joy (X only)", "Turn drive base");
         telemetry.addData("RT", "launcher");
         telemetry.addData("LT", "intake");
-        telemetry.addData("B", "reverse intake direction");
+        telemetry.addData("B(o)", "reverse intake direction");
         telemetry.addData("RB", "transfer pos 1 & 2");
-        telemetry.addData("X", "transfer pos 2 & 3");
-        telemetry.addData("Y", "Increases Velocity");
-        telemetry.addData("A", "Decreases Velocity");
+        telemetry.addData("X(□)", "transfer pos 2 & 3");
+        telemetry.addData("Y(△)", "Increases Velocity");
+        telemetry.addData("A(х)", "Decreases Velocity");
     }
 
     @Override
