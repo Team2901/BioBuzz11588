@@ -33,6 +33,7 @@ public class QualTeleop extends OpMode {
     public int turretPositionIncrement = 25; // How many encoder ticks per button press
     public int turretTargetPosition = 0;
     public double turretPower = 0.30;
+    public boolean robotRelativeDrive = false;
 
     //transferState holds transfer positions 1-3,
     //meaning the buttons (defined later) check which one is next
@@ -57,7 +58,7 @@ public class QualTeleop extends OpMode {
         telemetry.addLine("Gamepad 2");
         telemetry.addData("Dpad Right", "increases turret position by 25");
         telemetry.addData("Dpad Left", "decreases turret position by 25");
-
+        telemetry.addData("x button", "robotRelativeDrive");
     }
 
     @Override
@@ -93,7 +94,7 @@ public class QualTeleop extends OpMode {
     public void loop() {
         robot.update();
         Pose2D currentPose = robot.pinpoint.getPosition();
-        robot.turret.update(currentPose);
+        //robot.turret.update(currentPose);
 
         double leftJoyY = -gamepad1.left_stick_y;
         double leftJoyX = gamepad1.left_stick_x;
@@ -107,12 +108,20 @@ public class QualTeleop extends OpMode {
         if (limelight3A != null)
             limelight3A.updateRobotOrientation(orientation.getYaw(AngleUnit.DEGREES));
 
+        if (gamepad2.xWasPressed()) {
+            robotRelativeDrive = !robotRelativeDrive;
+        }
+
         if (gamepad1.x) {
             robot.moveTowardsRelField(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0), currentPose);
         } else {
-            double forwardX = Math.cos(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
-            double leftY = Math.sin(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
-            robot.movePowerRelField(forwardX, leftY, -rightJoyX, currentPose.getHeading(AngleUnit.DEGREES));
+            if (robotRelativeDrive) {
+                robot.movePowerRelRobot(leftJoyY, leftJoyX, 0);
+            } else {
+                double forwardX = Math.cos(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
+                double leftY = Math.sin(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
+                robot.movePowerRelField(forwardX, leftY, -rightJoyX, currentPose.getHeading(AngleUnit.DEGREES));
+            }
         }
 
         if (gamepad1.dpadUpWasPressed()) {
@@ -260,6 +269,9 @@ public class QualTeleop extends OpMode {
             telemetry.addData("Target Area", llResult.getTa());
             telemetry.addData("BotPose", botPose.toString());
         }
+        telemetry.addData("pinpoint forward x", robot.pinpoint.getEncoderX());
+        telemetry.addData("pinpoint forward y", robot.pinpoint.getEncoderY());
+        telemetry.addData("robotRelativeDrive", robotRelativeDrive);
         telemetry.addData("Current Velocity: ", robot.overrideVelocity);
         telemetry.addData("imu Angle", Math.toDegrees(robot.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS)));
         telemetry.addData("turningPower", turningPower);
