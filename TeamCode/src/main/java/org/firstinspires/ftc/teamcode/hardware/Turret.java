@@ -57,6 +57,7 @@ public class Turret {
         // Encoder 0 is the turret facing forward, so it must be facing forward when INIT is pressed.
         turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         turretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     /**

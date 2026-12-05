@@ -68,11 +68,11 @@ public class QualTeleop extends OpMode {
         // it still moves instead of shifting to 1500 first
         robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
 
-        turretTargetPosition = robot.turretLaunch.getCurrentPosition();
+        turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
 
-        robot.turretLaunch.setTargetPosition(turretTargetPosition);
-        robot.turretLaunch.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turretLaunch.setPower(turretPower);
+        robot.turret.turretMotor.setTargetPosition(turretTargetPosition);
+        robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.turret.turretMotor.setPower(turretPower);
 
         //initialize camera or throw an error if it fails.
         try {
@@ -157,8 +157,8 @@ public class QualTeleop extends OpMode {
             turretTargetPosition -= turretPositionIncrement;
         }
 
-        robot.turretLaunch.setTargetPosition(turretTargetPosition);
-        robot.turretLaunch.setPower(turretPower);
+        robot.turret.turretMotor.setTargetPosition(turretTargetPosition);
+        robot.turret.turretMotor.setPower(turretPower);
 
 
         ///INTAKE
@@ -266,7 +266,7 @@ public class QualTeleop extends OpMode {
         telemetry.addData("transfer current pos", robot.transfer.transferMotor.getCurrentPosition());
         telemetry.addData("transfer target pos", robot.transfer.transferMotor.getTargetPosition());
         telemetry.addData("transfer busy", robot.transfer.transferMotor.isBusy());
-        telemetry.addData("Turret Current Position", robot.turretLaunch.getCurrentPosition());
+        telemetry.addData("Turret Current Position", robot.turret.turretMotor.getCurrentPosition());
         telemetry.addData("Turret Target Position", turretTargetPosition);
         if (robot.pollenPosition) {
             telemetry.addLine("pollen pickup ready");

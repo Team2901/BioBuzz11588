@@ -30,7 +30,7 @@ public class Hardware {
     public DcMotorEx frontRight; // CH - 0
     public DcMotorEx backRight; // CH - 1
     public Turret turret;
-    public DcMotorEx turretLaunch;
+    //public DcMotorEx turretLaunch;
     public DcMotorEx launcher; // CH - 2
     public DcMotorEx intake; // EH - 2
     public Transfer transfer; // EH - 3
@@ -154,13 +154,6 @@ public class Hardware {
             telemetry.addLine("Can't find launchServo: making a mock");
         }
 
-        try {
-            turretLaunch = hardwareMap.get(DcMotorEx.class, "turretRobot");
-        } catch (IllegalArgumentException e) {
-            turretLaunch = new MockDcMotor();
-            telemetry.addLine("Can't find turretRobot: making a mock");
-        }
-
         //intakeServoR = hardwareMap.get(CRServo.class, "intakeServoR");
         //intakeServoL = hardwareMap.get(CRServo.class, "intakeServoL");
 
@@ -182,7 +175,6 @@ public class Hardware {
         intake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launcher.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         transfer.transferMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        turretLaunch.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -191,7 +183,6 @@ public class Hardware {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // launcher floats so it strain the motor when spinning down
         transfer.transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        turretLaunch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         /* This may not be necessary, but exists so that when using coachbot the wheels go
          * in the correct direction. The reveres wheels may need to change as the drive base
