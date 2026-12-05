@@ -169,7 +169,7 @@ public class QualTeleop extends OpMode {
         }
 
         if (intakeOn) {
-            robot.intake.setPower(0.70);
+            robot.intake.setPower(0.85);
         } else {
             robot.intake.setPower(0);
         }
