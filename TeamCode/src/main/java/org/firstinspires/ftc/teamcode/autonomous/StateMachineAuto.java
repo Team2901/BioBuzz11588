@@ -68,11 +68,13 @@ public class StateMachineAuto extends OpMode {
 class MoveToState extends BaseAbstractState {
     String label;
     Pose2D pose;
+    private boolean intakeOn;
 
     public MoveToState(Hardware robot,Gamepad gamepad1, Telemetry telemetry, Pose2D pose, String label, boolean intakeOn) {
         super(robot, gamepad1, telemetry);
         this.label = label;
         this.pose = pose;
+        this.intakeOn = intakeOn;
     }
 
     @NonNull
@@ -89,11 +91,17 @@ class MoveToState extends BaseAbstractState {
 
     @Override
     public void enter() {
+        if (intakeOn) {
+            robot.intake.setPower(1);
+        }
 
     }
 
     @Override
     public boolean isEnded() {
+        if (intakeOn && ! robot.isDriveBusy()) {
+            robot.intake.setPower(0);
+        }
         return !robot.isDriveBusy();
     }
 }
