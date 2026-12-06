@@ -21,6 +21,7 @@
 
         <!-- intake roller, across the front between the front wheels -->
         <Rectangle fx:id="intakeRoller" arcHeight="5.0" arcWidth="5.0" fill="DARKGRAY" height="7.0" stroke="BLACK" strokeType="INSIDE" width="45.0" x="15.0" y="12.0" />
+
         <!-- transfer belt, from the intake back to the launcher -->
         <Rectangle fx:id="transferBelt" arcHeight="3.0" arcWidth="3.0" fill="DARKGRAY" height="20.0" stroke="BLACK" strokeType="INSIDE" width="9.0" x="33.0" y="20.0" />
 
@@ -51,6 +52,14 @@
                 <Rectangle arcHeight="3.0" arcWidth="3.0" fill="ORANGE" height="16.0" stroke="BLACK" strokeType="INSIDE" width="8.0" x="33.5" y="31.0" />
                 <Circle fx:id="launcherWheel" centerX="37.5" centerY="53.0" fill="DIMGRAY" radius="11.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="1.5" />
                 <Circle centerX="37.5" centerY="53.0" fill="BLACK" radius="2.5" />
+                <Circle fx:id="launcherBall1"  centerX="37.5" centerY="20.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall2"  centerX="37.5" centerY="10.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall3"  centerX="37.5" centerY="0.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall4"  centerX="37.5" centerY="-10.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall5"  centerX="37.5" centerY="-20.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall6"  centerX="37.5" centerY="-30.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall7"  centerX="37.5" centerY="-40.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall8"  centerX="37.5" centerY="-50.0" fill="YELLOW" stroke="BLACK" radius="5" />
             </children>
         </Group>
 

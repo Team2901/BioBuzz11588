@@ -1,11 +1,14 @@
 package virtual_robot.robots.classes;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorExImpl;
 import com.qualcomm.robotcore.hardware.configuration.MotorType;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import javafx.fxml.FXML;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import virtual_robot.controller.BotConfig;
@@ -35,7 +38,7 @@ public class BioBuzzV1 extends MecanumPhysicsBase {
     public static final MotorType TRANSFER_MOTOR_TYPE = MotorType.Gobilda192;
 
     private static final Color LAUNCHER_IDLE = Color.DIMGRAY;
-    private static final Color LAUNCHER_FULL = Color.ORANGERED;
+    private static final Color LAUNCHER_FULL = Color.LIMEGREEN;
     private static final Color ROLLER_IDLE = Color.DARKGRAY;
     private static final Color ROLLER_FORWARD = Color.LIMEGREEN;
     private static final Color ROLLER_REVERSE = Color.CRIMSON;
@@ -44,10 +47,21 @@ public class BioBuzzV1 extends MecanumPhysicsBase {
     private DcMotorExImpl intake = null;
     private DcMotorExImpl transfer = null;
 
+    ElapsedTime launcherTimer = new ElapsedTime();
+
     // Instantiated during loading via fx:id properties.
     @FXML Circle launcherWheel;
     @FXML Rectangle intakeRoller;
     @FXML Rectangle transferBelt;
+    @FXML Circle launcherBall1;
+    @FXML Circle launcherBall2;
+    @FXML Circle launcherBall3;
+    @FXML Circle launcherBall4;
+    @FXML Circle launcherBall5;
+    @FXML Circle launcherBall6;
+    @FXML Circle launcherBall7;
+    @FXML Circle launcherBall8;
+
 
     public BioBuzzV1() {
         super();
@@ -82,12 +96,48 @@ public class BioBuzzV1 extends MecanumPhysicsBase {
     public synchronized void updateDisplay() {
         super.updateDisplay();
 
+
         double launcherFraction = Math.min(1.0,
                 Math.abs(launcher.getVelocity()) / LAUNCHER_MOTOR_TYPE.MAX_TICKS_PER_SECOND);
-        launcherWheel.setFill(LAUNCHER_IDLE.interpolate(LAUNCHER_FULL, launcherFraction));
+        Paint oldColor = launcherWheel.getFill();
+        Paint newColor = LAUNCHER_IDLE.interpolate(LAUNCHER_FULL, launcherFraction);
+        launcherWheel.setFill(newColor);
+
+        // show balls shooting from turret if the power is on
+        if ( newColor != Color.DIMGRAY) {
+            if (oldColor == Color.DIMGRAY) {
+                launcherTimer.reset();
+            }
+            double elapsedTime = launcherTimer.milliseconds();
+            int v = (int)elapsedTime/100;  // 0,1,2,3
+            int interval = v % 9;
+            launcherBall1.setVisible(interval ==0);
+            launcherBall2.setVisible(interval ==1);
+            launcherBall3.setVisible(interval ==2);
+            launcherBall4.setVisible(interval ==3);
+            launcherBall5.setVisible(interval ==4);
+            launcherBall6.setVisible(interval ==5);
+            launcherBall7.setVisible(interval ==6);
+            launcherBall8.setVisible(interval ==7);
+        } else {
+            launcherBall1.setVisible(false);
+            launcherBall2.setVisible(false);
+            launcherBall3.setVisible(false);
+            launcherBall4.setVisible(false);
+            launcherBall5.setVisible(false);
+            launcherBall6.setVisible(false);
+            launcherBall7.setVisible(false);
+            launcherBall8.setVisible(false);
+        }
+
+
 
         intakeRoller.setFill(rollerColor(intake.getPower()));
-        transferBelt.setFill(rollerColor(transfer.getPower()));
+        if (transfer.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
+            transferBelt.setFill(rollerColor(transfer.isBusy() ? 1: 0));
+        } else{
+            transferBelt.setFill(rollerColor(transfer.getPower()));
+        }
     }
 
     /// Gray when stopped, shading to green running forward or red running in reverse.
