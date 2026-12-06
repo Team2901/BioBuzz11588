@@ -32,6 +32,7 @@ public class Config {
     private static final String Y = "Y";
     private static final String X = "X";
     private static final String ROBOT_TYPE = "RobotType";
+    private static final String ROBOT_LOCATION = "RobotLocation";
     private static final String PROGRAM_TYPE = "ProgramType";
     private static final String PROGRAM_NAME = "ProgramName";
 
@@ -211,4 +212,28 @@ public class Config {
         }
         return clazz;
     }
+
+    private static String getRobotLocation() {
+        String preferenceValue = prefs.get(ROBOT_LOCATION, null);
+        if (preferenceValue != null) {
+            if (Config.PRESET_POSES.get(preferenceValue) != null) {
+                return preferenceValue;
+            }
+        }
+        return null;
+    }
+
+    public static Pose2D getRobotStartingPose() {
+        Pose2D pose = STARTING_POSE;
+        String preferenceValue = getRobotLocation();
+        if (preferenceValue != null) {
+            pose = Config.PRESET_POSES.get(preferenceValue);
+        }
+        return pose;
+    }
+
+    public static void setRobotLocation(String choice) {
+        prefs.put(ROBOT_LOCATION, choice);
+    }
+
 }

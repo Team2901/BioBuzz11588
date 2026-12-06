@@ -576,8 +576,7 @@ public class VirtualRobotController {
         if (bot == null) System.out.println("Unable to get VirtualBot Object");
         else Config.setRobotType(bot);
         hardwareMap = bot.getHardwareMap();
-        // Every configuration starts at the same pose, placed as a drag would place it.
-        moveBotTo(Config.STARTING_POSE);
+        moveBotTo(Config.getRobotStartingPose());
         initializeTelemetryTextArea();
         sldRandomMotorError.setValue(0.0);
         sldSystematicMotorError.setValue(0.0);
@@ -1077,6 +1076,7 @@ public class VirtualRobotController {
         if (choice == null) return;
         if (!opModeInitialized && !opModeStarted && bot != null) {
             moveBotTo(Config.PRESET_POSES.get(choice));
+            Config.setRobotLocation(choice);
         }
         Platform.runLater(() -> cbxMoveRobot.setValue(null));
     }
