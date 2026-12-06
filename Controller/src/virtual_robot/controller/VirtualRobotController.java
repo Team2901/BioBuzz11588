@@ -105,8 +105,8 @@ public class VirtualRobotController {
      * What drives each virtual gamepad. Written on the FX thread, read by the gamepad polling
      * thread.
      */
-    private volatile GamePadSource gamePad1Source = GamePadSource.VIRTUAL;
-    private volatile GamePadSource gamePad2Source = GamePadSource.HIDDEN;
+    private volatile GamePadSource gamePad1Source = Config.GAMEPAD1_SOURCE_BY_DEFAULT;
+    private volatile GamePadSource gamePad2Source = Config.GAMEPAD2_SOURCE_BY_DEFAULT;
     ScheduledExecutorService gamePadExecutorService = Executors.newSingleThreadScheduledExecutor();
 
     VirtualGamePadController virtualGamePadController = null;
@@ -379,8 +379,7 @@ public class VirtualRobotController {
         // Reflections hands back a HashSet, whose order changes from run to run.
         validConfigClasses.sort(CONFIG_ORDER);
         cbxConfig.setItems(validConfigClasses);
-//        cbxConfig.setValue(MecanumBot.class);
-        cbxConfig.setValue(Config.DEFAULT_BOT);
+        cbxConfig.setValue(Config.getRobotType());
 
         cbxConfig.setCellFactory(new Callback<ListView<Class<?>>, ListCell<Class<?>>>() {
             @Override
@@ -492,15 +491,21 @@ public class VirtualRobotController {
         autoOpModes.sort(OPMODE_ORDER);
         teleOpModes.sort(OPMODE_ORDER);
 
-        setUpOpModeComboBox(cbxAutoOpModes, autoOpModes, "No autonomous");
-        setUpOpModeComboBox(cbxTeleOpModes, teleOpModes, "No teleop");
+        setUpOpModeComboBox(cbxAutoOpModes, autoOpModes, Config.getAutonomous(), "No autonomous");
+        setUpOpModeComboBox(cbxTeleOpModes, teleOpModes, Config.getTeleop(), "No teleop");
 
         // Only one OpMode is ever queued: picking from one list clears the other.
         cbxAutoOpModes.valueProperty().addListener((obs, old, picked) -> {
-            if (picked != null) cbxTeleOpModes.setValue(null);
+            if (picked != null) {
+                cbxTeleOpModes.setValue(null);
+                Config.setAutonoumous(picked);
+            }
         });
         cbxTeleOpModes.valueProperty().addListener((obs, old, picked) -> {
-            if (picked != null) cbxAutoOpModes.setValue(null);
+            if (picked != null) {
+                cbxAutoOpModes.setValue(null);
+                Config.setTeleop(picked);
+            }
         });
 
         // Nothing is queued at startup, as on the Driver Station: pick an OpMode before INIT.
@@ -511,9 +516,18 @@ public class VirtualRobotController {
      * name, or the prompt text when nothing is selected. (A ComboBox stops drawing its prompt
      * once its value has been cleared, which happens whenever the other list is picked from.)
      */
-    private void setUpOpModeComboBox(ComboBox<Class<?>> cbx, ObservableList<Class<?>> items, String promptWhenEmpty){
+    private void setUpOpModeComboBox(ComboBox<Class<?>> cbx, ObservableList<Class<?>> items, Class<?> initialValue,String promptWhenEmpty){
         cbx.setItems(items);
         if (items.isEmpty()) cbx.setPromptText(promptWhenEmpty);
+
+        if (initialValue != null) {
+            for (Class<?> item : items) {
+                if (item == initialValue) {
+                    cbx.setValue(initialValue);
+                    break;
+                }
+            }
+        }
 
         cbx.setCellFactory(new Callback<ListView<Class<?>>, ListCell<Class<?>>>() {
             @Override
@@ -560,6 +574,7 @@ public class VirtualRobotController {
         CommonOdometry.internalReset();
         bot = getVirtualBotInstance(cbxConfig.getValue());
         if (bot == null) System.out.println("Unable to get VirtualBot Object");
+        else Config.setRobotType(bot);
         hardwareMap = bot.getHardwareMap();
         // Every configuration starts at the same pose, placed as a drag would place it.
         moveBotTo(Config.STARTING_POSE);

@@ -1,5 +1,13 @@
 package virtual_robot.controller;
 
+import android.os.Build;
+
+import androidx.annotation.RequiresApi;
+
+import java.util.prefs.Preferences;
+
+import javax.naming.Context;
+
 import javafx.application.Application;
 import javafx.event.EventHandler;
 import javafx.fxml.FXMLLoader;
@@ -10,6 +18,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.transform.Scale;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+import virtual_robot.config.Config;
 
 /**
  * For internal use only. Main class for the JavaFX application.
@@ -71,6 +80,8 @@ public class VirtualRobotApplication extends Application {
         double chromeHeight = primaryStage.getHeight() - scene.getHeight();
         primaryStage.setMinWidth(naturalWidth * 0.5 + chromeWidth);
         primaryStage.setMinHeight(naturalHeight * 0.5 + chromeHeight);
+
+        Config.setWindowSize(primaryStage, -1, -1, -1, -1);
     }
 
     @Override
