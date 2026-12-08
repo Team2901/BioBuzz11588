@@ -14,13 +14,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
-import org.firstinspires.ftc.teamcode.hardware.Transfer;
-import org.firstinspires.ftc.teamcode.autonomous.StateMachine.BaseAbstractState;
 
 import java.util.ArrayList;
 
-@Autonomous(name = "StateMachineAuto")
-public class StateMachineAuto extends OpMode {
+@Autonomous(name = "AllianceCaptainStateMachineAuto")
+public class AllianceCaptainStateMachineAuto extends OpMode {
     //TODO find where located
     private final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-62.10, AngleUnit.DEGREES,-90);
     private final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,60.55,-12.93, AngleUnit.DEGREES,-90);
