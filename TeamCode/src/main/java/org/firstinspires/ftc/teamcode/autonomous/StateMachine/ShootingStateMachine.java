@@ -78,47 +78,4 @@ public class ShootingStateMachine {
             return (Math.abs(robot.launcher.getVelocity()- Hardware.defaultVelocity)<=10);
         }
     }
-    public static class MoveTransfer extends State {
-        public int TRANSFER_POS_1 = 0;
-        public int TRANSFER_POS_2 = 1700;
-        Hardware robot;
-        Telemetry telemetry;
-        boolean transferAtPos2 = false;
-        public MoveTransfer(Hardware _robot, Telemetry _telemetry){
-            robot = _robot;
-            telemetry = _telemetry;
-        }
-        @Override
-        public void enter() {
-            if(robot.transfer.transferMotor.getTargetPosition() != TRANSFER_POS_2) {
-                transferAtPos2 = true;
-            }else{
-                transferAtPos2 = false;
-            }
-
-            if (transferAtPos2) {
-                robot.transfer.transferMotor.setTargetPosition(TRANSFER_POS_2);
-            } else {
-                robot.transfer.transferMotor.setTargetPosition(TRANSFER_POS_1);
-            }
-            robot.transfer.transferMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.transfer.transferMotor.setPower(1);
-        }
-
-        @Override
-        public void update() {
-            telemetry.addData("currentPosition: ", robot.transfer.transferMotor.getCurrentPosition());
-            telemetry.addData("transferAtPos2: ", transferAtPos2);
-            super.update();
-        }
-
-        @Override
-        public boolean isEnded() {
-            if(transferAtPos2){
-                return robot.transfer.transferMotor.getCurrentPosition()<TRANSFER_POS_2+10 && robot.transfer.transferMotor.getCurrentPosition()>TRANSFER_POS_2-10;
-            }else{
-                return robot.transfer.transferMotor.getCurrentPosition()<TRANSFER_POS_1+10 && robot.transfer.transferMotor.getCurrentPosition()>TRANSFER_POS_1-10;
-            }
-        }
-    }
 }

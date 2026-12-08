@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autonomous.StateMachine.PlagiarismParts;
+package Obselete.Obselete;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
