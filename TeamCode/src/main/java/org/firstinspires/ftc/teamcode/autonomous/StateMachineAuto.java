@@ -135,6 +135,7 @@ class ShootBallsState extends BaseAbstractState {
     }    @Override
     public void enter() {
         done = false;
+        robot.launcher.setPower(1);
         robot.transfer.goToEnd();
         timer.reset();
     }
@@ -144,6 +145,10 @@ class ShootBallsState extends BaseAbstractState {
         if (! robot.transfer.isMoving()) {
             robot.transfer.goToStart();
         }
+        if (done) {
+            robot.launcher.setPower(0);
+        }
         return done;
     }
+
 }
