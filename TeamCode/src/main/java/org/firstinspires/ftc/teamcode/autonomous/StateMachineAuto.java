@@ -16,6 +16,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.autonomous.StateMachine.State;
 import org.firstinspires.ftc.teamcode.autonomous.StateMachine.StateMachine;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
+import org.firstinspires.ftc.teamcode.hardware.Transfer;
 import org.firstinspires.ftc.teamcode.testing.BaseAbstractState;
 
 import java.util.ArrayList;
@@ -134,11 +135,15 @@ class ShootBallsState extends BaseAbstractState {
     }    @Override
     public void enter() {
         done = false;
+        robot.transfer.goToEnd();
         timer.reset();
     }
 
     @Override
     public boolean isEnded() {
+        if (! robot.transfer.isMoving()) {
+            robot.transfer.goToStart();
+        }
         return done;
     }
 }
