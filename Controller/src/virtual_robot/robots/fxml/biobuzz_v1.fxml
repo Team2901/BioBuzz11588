@@ -50,5 +50,22 @@
         <Line startX="10" endX="12"  startY="44" endY="42" stroke="BLACK" strokeWidth="1.0"/>
         <Line startX="12" endX="14"  startY="42" endY="42" stroke="BLACK" strokeWidth="1.0"/>
 
+        <Group fx:id="turret">
+            <children>
+                <Circle centerX="37.5" centerY="53.0" fill="SLATEGRAY" radius="14.0" stroke="BLACK" strokeType="INSIDE" />
+                <!-- barrel: the direction the launcher shoots, forward when the turret is at 0 -->
+                <Rectangle arcHeight="3.0" arcWidth="3.0" fill="ORANGE" height="16.0" stroke="BLACK" strokeType="INSIDE" width="8.0" x="33.5" y="31.0" />
+                <Circle fx:id="launcherWheel" centerX="37.5" centerY="53.0" fill="DIMGRAY" radius="11.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="1.5" />
+                <Circle centerX="37.5" centerY="53.0" fill="BLACK" radius="2.5" />
+                <Circle fx:id="launcherBall1"  centerX="37.5" centerY="20.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall2"  centerX="37.5" centerY="10.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall3"  centerX="37.5" centerY="0.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall4"  centerX="37.5" centerY="-10.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall5"  centerX="37.5" centerY="-20.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall6"  centerX="37.5" centerY="-30.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall7"  centerX="37.5" centerY="-40.0" fill="YELLOW" stroke="BLACK" radius="5" />
+                <Circle fx:id="launcherBall8"  centerX="37.5" centerY="-50.0" fill="YELLOW" stroke="BLACK" radius="5" />
+            </children>
+        </Group>
     </children>
 </Group>
