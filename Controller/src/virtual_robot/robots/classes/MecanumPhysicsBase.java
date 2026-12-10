@@ -57,6 +57,13 @@ public abstract class MecanumPhysicsBase extends VirtualBot {
     protected boolean reverseDriveMotors = false;
 
     /*
+     * Set true for a robot whose mecanum wheels are fitted with their rollers the other way round
+     * from the default, so the same wheel powers strafe the opposite way. Driving forward and
+     * turning are unchanged.
+     */
+    protected boolean mirrorMecanumRollers = false;
+
+    /*
      * Robot geometry, in pixels. These will be calculated in the initialize() method. They cannot be computed
      * here, because botwidth is not known until the time of construction.
      */
@@ -126,6 +133,11 @@ public abstract class MecanumPhysicsBase extends VirtualBot {
                 {-0.25 / wlAverage, -0.25 / wlAverage, 0.25 / wlAverage, 0.25 / wlAverage},
                 {-0.25, 0.25, 0.25, -0.25}
         };
+        if (mirrorMecanumRollers) {
+            // Mirrored rollers reverse only the strafe (robot X) response to wheel speeds. The force
+            // matrices below are the same for both roller layouts, so they need no change.
+            for (int j = 0; j < 4; j++) tWR[0][j] = -tWR[0][j];
+        }
 
         float RRt2 = 0.5f * (float)Math.sqrt(interWheelLength*interWheelLength + interWheelWidth*interWheelWidth)
                 * (float)Math.sqrt(2.0) / (float)VirtualField.PIXELS_PER_METER;
