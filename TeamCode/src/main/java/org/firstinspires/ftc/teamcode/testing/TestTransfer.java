@@ -24,7 +24,7 @@ public class TestTransfer extends OpMode {
     @Override
     public void loop() {
         if(gamepad1.aWasPressed()){
-            telemetry.addData("Position", testTransfer.getPosition());
+            telemetry.addData("Position", testTransfer.getPositionAsString());
         }
 
         if(gamepad1.bWasPressed()){

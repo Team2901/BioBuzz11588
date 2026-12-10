@@ -7,6 +7,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -38,6 +39,8 @@ public class Hardware {
     public Transfer transfer; // EH - 3
     public Servo intakeServo; // CH - 0
     public Servo launchServo; // CH - 1
+
+    public DigitalChannel beamBreak;
 
     //public CRServo intakeServoR;
     //public CRServo intakeServoL;
@@ -709,5 +712,8 @@ public class Hardware {
         frontRight.setPower(0);
         backLeft.setPower(0);
         backRight.setPower(0);
+    }
+    public boolean checkBeam(){
+        return !beamBreak.getState();
     }
 }

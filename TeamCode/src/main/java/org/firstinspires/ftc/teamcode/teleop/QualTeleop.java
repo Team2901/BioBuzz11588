@@ -23,11 +23,7 @@ public class QualTeleop extends OpMode {
     boolean intakeOn = false;
     boolean servoForPollen = true;
     boolean turretOverride = false;
-    public int START_1 = 0;
-    public int CLOSE_2 = 150;
-    public int SHOOT_3 = 1050;
     public int TRANSFER_TOLERANCE = 10;
-    public int transferState = 1;
     public int launcherVelocityIncrement = 25;
     // Turret launcher controls
     public int turretPositionIncrement = 25; // How many encoder ticks per button press
@@ -197,15 +193,17 @@ public class QualTeleop extends OpMode {
         ///TRANSFER
         //Builders want just one button, not two separate ones
         if (gamepad1.rightBumperWasPressed()) {
-            if (transferState == 1) {
-                transferState = 3;
-                robot.transfer.moveTransfer(SHOOT_3);
-            } else if (transferState == 3) {
-                transferState = 1;
-                robot.transfer.moveTransfer(START_1);
+            if (robot.transfer.getPositionIndex() == 0) {
+                robot.transfer.goToEnd();
+            } else if (robot.transfer.getPositionIndex() == 2) {
+                robot.transfer.goToStart();
             }
         }
-
+        if(robot.checkBeam()){
+            robot.launchServo.setPosition(0.27);
+        }else{
+            robot.launchServo.setPosition(0.04);
+        }
 
                 //basically says "if at 1 and button is pressed, go to 2.
                 // If not at 1 and button is pressed, go to 1"

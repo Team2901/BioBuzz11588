@@ -47,8 +47,11 @@ public class Transfer {
             telemetry.addLine("Can't find transfer: making a mock");
         }
     }
-    public String getPosition(){
+    public String getPositionAsString(){
         return positions.get(positionIndex).toString();
+    }
+    public int getPositionIndex(){
+        return positionIndex;
     }
     public int getMotorPosition(){
         return transferMotor.getCurrentPosition();
