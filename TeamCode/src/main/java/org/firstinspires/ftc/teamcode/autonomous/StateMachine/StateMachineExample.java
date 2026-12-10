@@ -41,7 +41,7 @@ public class StateMachineExample extends OpMode {
     @Override
     public void loop() {
         telemetry.addData("Current State", stateMachine.getState());
-        stateMachine.update();
+        stateMachine.update(true);
     }
 }
 

@@ -59,7 +59,7 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-        stateMachine.update();
+        stateMachine.update(gamepad1.bWasPressed());
     }
 }
 class MoveToState extends BaseAbstractState {

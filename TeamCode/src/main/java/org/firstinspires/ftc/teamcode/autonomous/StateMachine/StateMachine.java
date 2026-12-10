@@ -72,7 +72,7 @@ public class StateMachine {
         return num>-1 && num<order.size();
     }
 
-    public void update() {
+    public void update(boolean canContinue) {
         // Stops update from running if orderIndex is less than 1
         if(orderIndex < 0){
             return;
@@ -81,7 +81,7 @@ public class StateMachine {
         State nextState = null;
         // isEnded() returns a boolean which represents if the state has met the conditions to move
         // into the next state
-        if(order.get(orderIndex).isEnded()){
+        if(order.get(orderIndex).isEnded() && canContinue){
             // leaving() is called for states which need something done before the next state
             // which can not be done within the state itself
             order.get(orderIndex).leaving();

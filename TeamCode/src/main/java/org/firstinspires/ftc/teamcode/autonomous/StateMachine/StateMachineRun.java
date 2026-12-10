@@ -26,7 +26,7 @@ public class StateMachineRun extends AbstractAutonomous {
         timer.reset();
         moveSystem.start();
         while(timer.seconds() < 30 && opModeIsActive()){
-            moveSystem.update();
+            moveSystem.update(true);
             telemetry.addData("Current State Move", moveSystem.getState());
             telemetry.addData("IMU", robot.imu.getRobotYawPitchRollAngles());
             telemetry.addData("Turn To Angle Speed Degree 0", robot.getTurnToAngleSpeed(0.0, false));

@@ -48,10 +48,7 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
         listOfStates.add(shootBalls);
         listOfStates.add(moveToStateAvoidContactPose);
         listOfStates.add(moveToFarFlower);
-        //listOfStates.add(moveToStateAvoidContactPose);
-        //listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
-        //listOfStates.add(moveToStateAvoidContactPose);
         listOfStates.add(moveToParkingZone);
         stateMachine = new StateMachine(listOfStates);
     }
@@ -61,6 +58,6 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-        stateMachine.update();
+        stateMachine.update(gamepad1.bWasPressed());
     }
 }
