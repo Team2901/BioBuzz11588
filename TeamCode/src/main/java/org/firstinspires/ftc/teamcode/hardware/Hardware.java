@@ -42,10 +42,10 @@ public class Hardware {
     //public CRServo intakeServoR;
     //public CRServo intakeServoL;
     Limelight3A limelight3A;
-    //RevHub orientation necessary for an usage of IMU
+    //RevHub orientation necessary for a usage of IMU
 
 
-    public static double defaultVelocity = 4000;
+    public static double defaultVelocity = 4300;
     public double overrideVelocity = defaultVelocity;
 
     public IMU imu;
@@ -497,10 +497,10 @@ public class Hardware {
      */
     public void movePowerRelRobot(double xPowerRelRobot, double yPowerRelRobot, double counterClockwisePower) {
         // Step 1. Calculate the power needed for each motor
-        double frontLeftPower = xPowerRelRobot - yPowerRelRobot - counterClockwisePower;
-        double frontRightPower = xPowerRelRobot + yPowerRelRobot + counterClockwisePower;
-        double backLeftPower = xPowerRelRobot + yPowerRelRobot - counterClockwisePower;
-        double backRightPower = xPowerRelRobot - yPowerRelRobot + counterClockwisePower;
+        double frontLeftPower = xPowerRelRobot + yPowerRelRobot - counterClockwisePower;
+        double frontRightPower = xPowerRelRobot - yPowerRelRobot + counterClockwisePower;
+        double backLeftPower = xPowerRelRobot - yPowerRelRobot - counterClockwisePower;
+        double backRightPower = xPowerRelRobot + yPowerRelRobot + counterClockwisePower;
 
         // Step 2. Scale the power to remaining in [-1, 1].
         // If any power is outside -1 to 1, scale all four down by the same amount

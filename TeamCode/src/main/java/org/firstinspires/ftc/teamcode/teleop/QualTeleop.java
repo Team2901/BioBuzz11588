@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
-@TeleOp(name = "QualTeleop")
+@TeleOp(name = "QualTeleopV1")
 public class QualTeleop extends OpMode {
     public Hardware robot = new Hardware();
     private Limelight3A limelight3A;
@@ -25,12 +25,12 @@ public class QualTeleop extends OpMode {
     boolean turretOverride = false;
     public int START_1 = 0;
     public int CLOSE_2 = 150;
-    public int SHOOT_3 = 1050;
-    public int TRANSFER_TOLERANCE = 10;
+    public int SHOOT_3 = 1000;
+    //public int TRANSFER_TOLERANCE = 1;
     public int transferState = 1;
-    public int launcherVelocityIncrement = 25;
+    public int launcherVelocityIncrement = 75;
     // Turret launcher controls
-    public int turretPositionIncrement = 25; // How many encoder ticks per button press
+    public int turretPositionIncrement = 75; // How many encoder ticks per button press
     public int turretTargetPosition = 0;
     public double turretPower = 0.30;
     public boolean robotRelativeDrive = false;
@@ -58,7 +58,7 @@ public class QualTeleop extends OpMode {
         telemetry.addLine("Gamepad 2");
         telemetry.addData("Dpad Right", "increases turret position by 25");
         telemetry.addData("Dpad Left", "decreases turret position by 25");
-        telemetry.addData("x button", "robotRelativeDrive");
+        telemetry.addData("X(□)", "robotRelativeDrive");
     }
 
     @Override
@@ -67,7 +67,7 @@ public class QualTeleop extends OpMode {
 
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
-        robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
+        //robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
 
         turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
 
@@ -100,8 +100,7 @@ public class QualTeleop extends OpMode {
         double leftJoyX = gamepad1.left_stick_x;
         double rightJoyX = gamepad1.right_stick_x;
 
-        double leftJoyRadius = Math.hypot(leftJoyX, leftJoyY);
-        double leftJoyAngleDegrees = Math.toDegrees(Math.atan2(leftJoyY, leftJoyX));
+
 
         YawPitchRollAngles orientation = robot.getOrientation();
 
@@ -116,11 +115,14 @@ public class QualTeleop extends OpMode {
             robot.moveTowardsRelField(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0), currentPose);
         } else {
             if (robotRelativeDrive) {
-                robot.movePowerRelRobot(leftJoyY, leftJoyX, 0);
+                robot.movePowerRelRobot(leftJoyY, -leftJoyX, -rightJoyX); //robot oriented
             } else {
-                double forwardX = Math.cos(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
-                double leftY = Math.sin(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
-                robot.movePowerRelField(forwardX, leftY, -rightJoyX, currentPose.getHeading(AngleUnit.DEGREES));
+                robot.movePowerRelField( //field oriented
+                        leftJoyY,
+                        -leftJoyX,
+                        -rightJoyX,
+                        currentPose.getHeading(AngleUnit.DEGREES)
+                );
             }
         }
 
