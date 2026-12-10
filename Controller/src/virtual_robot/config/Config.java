@@ -113,7 +113,7 @@ public class Config {
         Map<String, Pose2D> poses = new LinkedHashMap<>();
         poses.put("Origin", pose(0, 0, 0));
         poses.put("Red Audience", pose(72 - 9, -12, 180));
-        poses.put("Red Far", pose(-72 + 9, -12, 0));
+        poses.put("Red Far", pose(-63.00,-11.0, 180));
         poses.put("Blue Audience", pose(72 - 9, 12, 180));
         poses.put("Blue Far", pose(-72 + 9, 12, 0));
         PRESET_POSES = Collections.unmodifiableMap(poses);

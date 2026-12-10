@@ -21,11 +21,11 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     5. Shoot the additional pollen
     6. Park back in the loading zone.
      */
-    // todo change
-    private final static Pose2D FAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,-63.00,-12.30, AngleUnit.DEGREES,-90);
-    // todo change coordinates
-    private final static Pose2D FAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,-60.00,-24.00, AngleUnit.DEGREES,-90);
-    private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-46.00,-59.00, AngleUnit.DEGREES,-90);
+    private final static Pose2D FAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,-63.00,-11.0, AngleUnit.DEGREES,180);
+
+    private final static Pose2D AVOID_CONTACT_POSE = new Pose2D(DistanceUnit.INCH,-37.50,-10.52, AngleUnit.DEGREES,180);
+    private final static Pose2D FAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,-57.48,-24.30, AngleUnit.DEGREES,180);
+    private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-48.89,-58.07, AngleUnit.DEGREES,180);
     private final static boolean INTAKE_ON = true;
     private final static boolean INTAKE_OFF = false;
     public Hardware robot = new Hardware();
@@ -39,15 +39,19 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
         robot.init(hardwareMap, telemetry);
         MoveToState moveToShootingLocation = new MoveToState(robot, gamepad1, telemetry, FAR_SHOOTING_POSE, "GardenPose", INTAKE_ON);
         ShootBallsState shootBalls = new ShootBallsState(robot, gamepad1, telemetry);
+        MoveToState moveToStateAvoidContactPose = new MoveToState(robot, gamepad1, telemetry, AVOID_CONTACT_POSE, "Avoid contact", INTAKE_ON);
         MoveToState moveToFarFlower = new MoveToState(robot, gamepad1, telemetry, FAR_FLOWER_POSE, "Far flower", INTAKE_ON);
         MoveToState moveToParkingZone = new MoveToState(robot, gamepad1, telemetry, PARKING_POSE, "Parking zone ", INTAKE_OFF);
 
         ArrayList<State> listOfStates = new ArrayList<State>();
         listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
+        listOfStates.add(moveToStateAvoidContactPose);
         listOfStates.add(moveToFarFlower);
-        listOfStates.add(moveToShootingLocation);
+        //listOfStates.add(moveToStateAvoidContactPose);
+        //listOfStates.add(moveToShootingLocation);
         listOfStates.add(shootBalls);
+        //listOfStates.add(moveToStateAvoidContactPose);
         listOfStates.add(moveToParkingZone);
         stateMachine = new StateMachine(listOfStates);
     }
