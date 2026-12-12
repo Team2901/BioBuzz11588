@@ -28,6 +28,7 @@ public class MotorTest extends OpMode {
         telemetry.addLine("Left stick Y");
         telemetry.addLine("           up - forward");
         telemetry.addLine("           dn - backward");
+        telemetry.addData("B", "reset encoder");
         telemetry.addLine("");
     }
 
@@ -89,6 +90,11 @@ public class MotorTest extends OpMode {
             if (Math.signum(tickDelta) != Math.signum(targetPower)) {
                 telemetry.addLine("WARNING: ticks are going backwards from motor direction. Check your wiring");
             }
+        }
+
+        if (gamepad1.bWasPressed()) {
+            activeMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            activeMotor.setMode(runMode);
         }
 
         if (gamepad1.aWasPressed()) {

@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
-@TeleOp(name = "QualTeleopV1")
+@TeleOp(name = "QualTeleopV2")
 public class QualTeleop extends OpMode {
     public Hardware robot = new Hardware();
     private Limelight3A limelight3A;
@@ -23,20 +23,18 @@ public class QualTeleop extends OpMode {
     boolean intakeOn = false;
     boolean servoForPollen = true;
     boolean turretOverride = false;
-    public int START_1 = 0;
-    public int CLOSE_2 = 150;
-    public int SHOOT_3 = 1000;
+    public int START_1 = 0; //encoder position (ticks)
+    //public int CLOSE_2 = 150;
+    public int SHOOT_3 = 1000; //encoder position (ticks)
     //public int TRANSFER_TOLERANCE = 1;
     public int transferState = 1;
-    public int launcherVelocityIncrement = 75;
+    public int launcherVelocityIncrement = 50;
     // Turret launcher controls
-    public int turretPositionIncrement = 75; // How many encoder ticks per button press
+    public int turretPositionIncrement = 50; // How many encoder ticks per button press
     public int turretTargetPosition = 0;
-    public double turretPower = 0.30;
+    public double turretPower = 0.35; //35% of full power
     public boolean robotRelativeDrive = false;
 
-    //transferState holds transfer positions 1-3,
-    //meaning the buttons (defined later) check which one is next
 
     public void help() {
         //telemetry.addData("position ", String.format("x=%.2f, y=%.2f, angle=%.2f", follower.getPose().getX(), follower.getPose().getY(), Math.toDegrees(follower.getPose().getHeading())));
@@ -48,9 +46,9 @@ public class QualTeleop extends OpMode {
         telemetry.addData("Dpad Left", "launch servo to pollen pos");
         telemetry.addData("Dpad Right", "launch servo to nectar pos");
         telemetry.addData("RB", "transfer pos 1 & 3");
-        telemetry.addData("RT", "launcher");
+        telemetry.addData("RT", "launcher on/off");
         telemetry.addData("LT", "intake on/off");
-        telemetry.addData("B(o)", "reverse intake direction");
+        telemetry.addData("LB", "reverse intake direction");
         telemetry.addData("Y(△)", "Increases launcher velocity by 25");
         telemetry.addData("A(х)", "Decreases launcher velocity by 25");
         telemetry.addData("X(□)", "makes robot move toward pos (0, 0, 0)");
@@ -96,10 +94,10 @@ public class QualTeleop extends OpMode {
         Pose2D currentPose = robot.pinpoint.getPosition();
         //robot.turret.update(currentPose);
 
+    ///DRIVEBASE
         double leftJoyY = -gamepad1.left_stick_y;
         double leftJoyX = gamepad1.left_stick_x;
         double rightJoyX = gamepad1.right_stick_x;
-
 
 
         YawPitchRollAngles orientation = robot.getOrientation();
@@ -130,6 +128,7 @@ public class QualTeleop extends OpMode {
             robot.imu.resetYaw();
         }
 
+    ///LAUNCH SERVO
         if (gamepad1.dpadLeftWasPressed()) {
             robot.launchServo.setPosition(Hardware.POLLEN_POSITION);
             robot.pollenPosition = true;
@@ -140,7 +139,7 @@ public class QualTeleop extends OpMode {
             robot.pollenPosition = false;
         }
 
-        ///LAUNCHER
+    ///LAUNCHER
         // If the launcher is on and the button is pressed, turn launcher off.
         //if launcher isn't on, turn launcher on.
         if (gamepad1.rightTriggerWasPressed()) {
@@ -158,7 +157,7 @@ public class QualTeleop extends OpMode {
             robot.overrideVelocity -= launcherVelocityIncrement; //lVI = 25
         }
 
-        ///TURRET
+    ///TURRET
         // the turret moves in positive direction
         if (gamepad2.dpadRightWasPressed()) {
             turretTargetPosition += turretPositionIncrement;
@@ -172,7 +171,7 @@ public class QualTeleop extends OpMode {
         robot.turret.turretMotor.setPower(turretPower);
 
 
-        ///INTAKE
+    ///INTAKE
         // If the intake is on and the button is pressed, turn intake off.
         //if intake isn't on, turn intake on.
         if (gamepad1.leftTriggerWasPressed()) {
@@ -187,7 +186,7 @@ public class QualTeleop extends OpMode {
 
         //changing direction the intake spins,
         // to either collect pollen or release pollen
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.leftBumperWasPressed()) {
             if (reversed) {
                 robot.intake.setDirection(DcMotorSimple.Direction.FORWARD);
             } else {
@@ -196,8 +195,10 @@ public class QualTeleop extends OpMode {
             reversed = !reversed;
         }
 
-        ///TRANSFER
+    ///TRANSFER
         //Builders want just one button, not two separate ones
+        //basically says "if at 1 and button is pressed, go to 3.
+        // If not at 3 and button is pressed, go to 1"
         if (gamepad1.rightBumperWasPressed()) {
             if (transferState == 1) {
                 transferState = 3;
@@ -208,30 +209,6 @@ public class QualTeleop extends OpMode {
             }
         }
 
-
-                //basically says "if at 1 and button is pressed, go to 2.
-                // If not at 1 and button is pressed, go to 1"
-        /*if (gamepad1.xWasPressed()) { // equal to the square buttons on new controller
-            if (transferState == 1) {
-                transferState = 2;
-                robot.transfer.moveTransfer(CLOSE_2);
-            } else {
-                transferState = 1;
-                robot.transfer.moveTransfer(START_1);
-            }
-        }
-        //basically says "if at 2 and button is pressed, go to 3.
-        // If not at 2 and button is pressed, go to 2"
-        if (gamepad1.rightBumperWasPressed()) {
-            if (transferState == 2) {
-                transferState = 3;
-                robot.transfer.moveTransfer(SHOOT_3);
-            } else if (transferState == 3) {
-                transferState = 2;
-                robot.transfer.moveTransfer(CLOSE_2);
-            }
-        }
-         */
         if (servoForPollen) {
             robot.launchServo.setPosition(0.04);
         } else {
@@ -241,9 +218,10 @@ public class QualTeleop extends OpMode {
             servoForPollen = !servoForPollen;
         }
 
-                // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter-clockwise or clockwise)
-                // else if gamepad2 left stick is pressed, turn the turret to face that direction (relative to the field)
-                // else turn the turret to face the origin of the field (0,0,0)
+    ///TURRET
+        // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter-clockwise or clockwise)
+        // else if gamepad2 left stick is pressed, turn the turret to face that direction (relative to the field)
+        // else turn the turret to face the origin of the field (0,0,0)
         double joystick2Angle = Math.toDegrees(Math.atan2(-gamepad2.right_stick_y, gamepad2.right_stick_x));
         if (gamepad2.aWasPressed()) {
             turretOverride = !turretOverride;
