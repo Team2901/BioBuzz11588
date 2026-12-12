@@ -26,6 +26,8 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
     private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-22.12,-60.84, AngleUnit.DEGREES,-90);
     private final static boolean INTAKE_ON = true;
     private final static boolean INTAKE_OFF = false;
+    private boolean automaticallyAdvance = false;
+
     public Hardware robot = new Hardware();
     StateMachine stateMachine;
 
@@ -59,7 +61,14 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-        stateMachine.update(gamepad1.bWasPressed());
+
+        if (gamepad1.xWasPressed()) {
+            automaticallyAdvance = true;
+        }
+        boolean canContinue = gamepad1.xWasPressed() || automaticallyAdvance;
+        telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
+        telemetry.addData("Automatically Advance", automaticallyAdvance);
+        stateMachine.update(canContinue);
     }
 }
 class MoveToState extends BaseAbstractState {
