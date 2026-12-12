@@ -93,8 +93,11 @@ public class Hardware {
     }
 
     public void genValues() {
-        telemetry.addData("pinpoint forward x", pinpoint.getEncoderX());
-        telemetry.addData("pinpoint forward y", pinpoint.getEncoderY());
+        Pose2D currentPose = pinpoint.getPosition();
+        telemetry.addData("current pose", "(%.2f, %.2f, %.2f)",
+                currentPose.getX(DistanceUnit.INCH),
+                currentPose.getY(DistanceUnit.INCH),
+                currentPose.getHeading(AngleUnit.DEGREES));
         telemetry.addData("robotRelativeDrive", robotRelativeDrive);
         telemetry.addData("Current Velocity: ", overrideVelocity);
         telemetry.addData("imu Angle", Math.toDegrees(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS)));

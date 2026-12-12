@@ -65,7 +65,6 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-
         if (gamepad1.xWasPressed()) {
             automaticallyAdvance = true;
         }
@@ -73,6 +72,7 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
         telemetry.addData("Automatically Advance", automaticallyAdvance);
         stateMachine.update(canContinue);
+        robot.genValues();
     }
 }
 class MoveToState extends BaseAbstractState {

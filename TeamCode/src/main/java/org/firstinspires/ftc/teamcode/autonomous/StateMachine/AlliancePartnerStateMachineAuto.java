@@ -21,6 +21,8 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     5. Shoot the additional pollen
     6. Park back in the loading zone.
      */
+
+    private final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, -63.0, -11.0, AngleUnit.DEGREES,-180);
     private final static Pose2D FAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH, -63.00, -11.0, AngleUnit.DEGREES, 180);
 
     private final static Pose2D AVOID_CONTACT_POSE = new Pose2D(DistanceUnit.INCH, -37.50, -10.52, AngleUnit.DEGREES, 180);
@@ -41,6 +43,7 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     @Override
     public void init() {
         robot.init(hardwareMap, telemetry);
+        robot.pinpoint.setPosition(START_POSE);
         MoveToState moveToShootingLocation = new MoveToState(robot, gamepad1, telemetry, FAR_SHOOTING_POSE, "GardenPose", INTAKE_ON);
         ShootBallsState shootBalls = new ShootBallsState(robot, gamepad1, telemetry);
         MoveToState moveToStateAvoidContactPose = new MoveToState(robot, gamepad1, telemetry, AVOID_CONTACT_POSE, "Avoid contact", INTAKE_ON);
@@ -59,6 +62,9 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
 
     @Override
     public void loop() {
+        telemetry.addData("Current State", stateMachine.getState());
+        robot.pinpoint.update();
+        robot.turret.update(robot.pinpoint.getPosition());
         if (gamepad1.xWasPressed()) {
             automaticallyAdvance = true;
         }
@@ -66,5 +72,6 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
         telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
         telemetry.addData("Automatically Advance", automaticallyAdvance);
         stateMachine.update(canContinue);
+        robot.genValues();
     }
 }
