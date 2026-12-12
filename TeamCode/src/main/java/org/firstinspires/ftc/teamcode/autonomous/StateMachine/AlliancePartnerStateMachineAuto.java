@@ -16,24 +16,28 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     Robotics Alliance Partner
     1. Start next to the loading zone.
     2. Advance forward and turn 90 degrees
-    3. Shoot 4 pre loaded balls into the hive
+    3. Shoot 4 preloaded balls into the hive
     4. Go to the flower and take pollen
     5. Shoot the additional pollen
     6. Park back in the loading zone.
      */
-    private final static Pose2D FAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,-63.00,-11.0, AngleUnit.DEGREES,180);
+    private final static Pose2D FAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH, -63.00, -11.0, AngleUnit.DEGREES, 180);
 
-    private final static Pose2D AVOID_CONTACT_POSE = new Pose2D(DistanceUnit.INCH,-37.50,-10.52, AngleUnit.DEGREES,180);
-    private final static Pose2D FAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,-57.48,-24.30, AngleUnit.DEGREES,180);
-    private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-48.89,-58.07, AngleUnit.DEGREES,180);
+    private final static Pose2D AVOID_CONTACT_POSE = new Pose2D(DistanceUnit.INCH, -37.50, -10.52, AngleUnit.DEGREES, 180);
+    private final static Pose2D FAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH, -57.48, -24.30, AngleUnit.DEGREES, 180);
+    private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH, -48.89, -58.07, AngleUnit.DEGREES, 180);
     private final static boolean INTAKE_ON = true;
     private final static boolean INTAKE_OFF = false;
+
+    private boolean automaticallyAdvance = false;
     public Hardware robot = new Hardware();
     StateMachine stateMachine;
+
     @Override
     public void start() {
         stateMachine.start();
     }
+
     @Override
     public void init() {
         robot.init(hardwareMap, telemetry);
@@ -55,9 +59,12 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
 
     @Override
     public void loop() {
-        telemetry.addData("Current State", stateMachine.getState());
-        robot.pinpoint.update();
-        robot.turret.update(robot.pinpoint.getPosition());
-        stateMachine.update(gamepad1.bWasPressed());
+        if (gamepad1.xWasPressed()) {
+            automaticallyAdvance = true;
+        }
+        boolean canContinue = gamepad1.xWasPressed() || automaticallyAdvance;
+        telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
+        telemetry.addData("Automatically Advance", automaticallyAdvance);
+        stateMachine.update(canContinue);
     }
 }
