@@ -232,6 +232,7 @@ public class QualTeleop extends OpMode {
             }
         }
 
+
         telemetry.addData("JoystickAngle", "%.2f", joystick2Angle);
         //turret.turretMotor.setPower(gamepad2.right_stick_x);
         telemetry.addData("Right stick X", gamepad2.right_stick_x);
