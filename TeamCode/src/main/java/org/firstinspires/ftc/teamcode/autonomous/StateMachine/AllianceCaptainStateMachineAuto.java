@@ -20,6 +20,8 @@ import java.util.ArrayList;
 @Autonomous(name = "AllianceCaptainStateMachineAuto")
 public class AllianceCaptainStateMachineAuto extends OpMode {
     //TODO find where located
+
+    private final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, 63.0, -12.0, AngleUnit.DEGREES,-180);
     private final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-62.10, AngleUnit.DEGREES,-90);
     private final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH,60.55,-12.93, AngleUnit.DEGREES,-90);
     private final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,22.99,-58.46, AngleUnit.DEGREES,-90);
@@ -28,12 +30,14 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
     private final static boolean INTAKE_OFF = false;
     private boolean automaticallyAdvance = false;
 
+
     public Hardware robot = new Hardware();
     StateMachine stateMachine;
 
     @Override
     public void init() {
         robot.init(hardwareMap, telemetry);
+        robot.pinpoint.setPosition(START_POSE);
         MoveToState moveToGarden = new MoveToState(robot,gamepad1,telemetry,GARDEN_POSE,"GardenPose", INTAKE_ON);
         ShootBallsState shootBalls = new ShootBallsState(robot,gamepad1,telemetry);
         MoveToState moveToShootingLocation = new MoveToState(robot,gamepad1,telemetry,NEAR_SHOOTING_POSE, "Shooting location ", INTAKE_OFF);
