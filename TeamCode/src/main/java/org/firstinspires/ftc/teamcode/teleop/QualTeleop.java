@@ -19,7 +19,7 @@ public class QualTeleop extends OpMode {
     public Hardware robot = new Hardware();
     private Limelight3A limelight3A;
     boolean reversed = false;
-    double turningPower;
+    //double turningPower;
     boolean launcherOn = false;
     boolean intakeOn = false;
     boolean servoForPollen = true;
@@ -32,9 +32,8 @@ public class QualTeleop extends OpMode {
     public int launcherVelocityIncrement = 50;
     // Turret launcher controls
     public int turretPositionIncrement = 50; // How many encoder ticks per button press
-    public int turretTargetPosition = 0;
     public double turretPower = 0.35; //35% of full power
-    public boolean robotRelativeDrive = false;
+    //public boolean robotRelativeDrive = false;
 
 
     public void help() {
@@ -63,14 +62,15 @@ public class QualTeleop extends OpMode {
     @Override
     public void init() {
         robot.init(this.hardwareMap, telemetry);
+        robot.genValues();
 
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
         //robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
 
-        turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
+        robot.turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
 
-        robot.turret.turretMotor.setTargetPosition(turretTargetPosition);
+        robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
         robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         robot.turret.turretMotor.setPower(turretPower);
 
@@ -107,13 +107,13 @@ public class QualTeleop extends OpMode {
             limelight3A.updateRobotOrientation(orientation.getYaw(AngleUnit.DEGREES));
 
         if (gamepad2.xWasPressed()) {
-            robotRelativeDrive = !robotRelativeDrive;
+            robot.robotRelativeDrive = !robot.robotRelativeDrive;
         }
 
         if (gamepad1.x) {
             robot.moveTowardsRelField(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0), currentPose);
         } else {
-            if (robotRelativeDrive) {
+            if (robot.robotRelativeDrive) {
                 robot.movePowerRelRobot(leftJoyY, -leftJoyX, -rightJoyX); //robot oriented
             } else {
                 robot.movePowerRelField( //field oriented
@@ -161,14 +161,14 @@ public class QualTeleop extends OpMode {
     ///TURRET
         // the turret moves in positive direction
         if (gamepad2.dpadRightWasPressed()) {
-            turretTargetPosition += turretPositionIncrement;
+            robot.turretTargetPosition += turretPositionIncrement;
         }
         // the turret moves in negative direction
         if (gamepad2.dpadLeftWasPressed()) {
-            turretTargetPosition -= turretPositionIncrement;
+            robot.turretTargetPosition -= turretPositionIncrement;
         }
 
-        robot.turret.turretMotor.setTargetPosition(turretTargetPosition);
+        robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
         robot.turret.turretMotor.setPower(turretPower);
 
 
@@ -243,22 +243,7 @@ public class QualTeleop extends OpMode {
             telemetry.addData("Target Area", llResult.getTa());
             telemetry.addData("BotPose", botPose.toString());
         }
-        telemetry.addData("pinpoint forward x", robot.pinpoint.getEncoderX());
-        telemetry.addData("pinpoint forward y", robot.pinpoint.getEncoderY());
-        telemetry.addData("robotRelativeDrive", robotRelativeDrive);
-        telemetry.addData("Current Velocity: ", robot.overrideVelocity);
-        telemetry.addData("imu Angle", Math.toDegrees(robot.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS)));
-        telemetry.addData("turningPower", turningPower);
-        telemetry.addData("transfer current pos", robot.transfer.transferMotor.getCurrentPosition());
-        telemetry.addData("transfer target pos", robot.transfer.transferMotor.getTargetPosition());
-        telemetry.addData("transfer busy", robot.transfer.transferMotor.isBusy());
-        telemetry.addData("Turret Current Position", robot.turret.turretMotor.getCurrentPosition());
-        telemetry.addData("Turret Target Position", turretTargetPosition);
-        if (robot.pollenPosition) {
-            telemetry.addLine("pollen pickup ready");
-        } else {
-            telemetry.addLine("nectar pickup ready");
-        }
+        robot.genValues();
         help();
         telemetry.update();
     }

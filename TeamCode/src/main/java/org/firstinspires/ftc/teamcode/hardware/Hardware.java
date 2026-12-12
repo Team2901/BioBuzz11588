@@ -74,6 +74,7 @@ public class Hardware {
     public static final double TICKS_PER_INCH = TICKS_PER_DRIVE_REV / WHEEL_CIRCUMFERENCE;
     public static final double POLLEN_POSITION = 0.96;
     public static final double NECTAR_POSITION = 0.3;
+    double turningPower;
     public boolean pollenPosition = true; // false means nectar position
     //Turn error tolerance
     public double TOLERANCE = 1; // degrees
@@ -83,10 +84,31 @@ public class Hardware {
     //Scalar for calculating robot velocity
     public double speedV = 3000;
     public double speedP = 1;
+    public boolean robotRelativeDrive = false;
+    public int turretTargetPosition = 0;
 
     public double getAngle() {
         YawPitchRollAngles angles = imu.getRobotYawPitchRollAngles();
         return AngleUnit.normalizeDegrees(angles.getYaw(AngleUnit.DEGREES));
+    }
+
+    public void genValues() {
+        telemetry.addData("pinpoint forward x", pinpoint.getEncoderX());
+        telemetry.addData("pinpoint forward y", pinpoint.getEncoderY());
+        telemetry.addData("robotRelativeDrive", robotRelativeDrive);
+        telemetry.addData("Current Velocity: ", overrideVelocity);
+        telemetry.addData("imu Angle", Math.toDegrees(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS)));
+        telemetry.addData("turningPower", turningPower);
+        telemetry.addData("transfer current pos", transfer.transferMotor.getCurrentPosition());
+        telemetry.addData("transfer target pos", transfer.transferMotor.getTargetPosition());
+        telemetry.addData("transfer busy", transfer.transferMotor.isBusy());
+        telemetry.addData("Turret Current Position", turret.turretMotor.getCurrentPosition());
+        telemetry.addData("Turret Target Position", turretTargetPosition);
+        if (pollenPosition) {
+            telemetry.addLine("pollen pickup ready");
+        } else {
+            telemetry.addLine("nectar pickup ready");
+        }
     }
 
     public void init(HardwareMap hardwareMap, Telemetry _telemetry) {
