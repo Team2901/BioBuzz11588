@@ -66,6 +66,9 @@ public class BioBuzzV1 extends MecanumPhysicsBase {
     public BioBuzzV1() {
         super();
         reverseDriveMotors = false;
+        // The real robot's mecanum rollers are mounted opposite to the simulator's default,
+        // so it strafes the other way for the same wheel powers.
+        mirrorMecanumRollers = true;
     }
 
     public void initialize() {
