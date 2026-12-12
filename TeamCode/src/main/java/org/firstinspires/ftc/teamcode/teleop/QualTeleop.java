@@ -25,7 +25,7 @@ public class QualTeleop extends OpMode {
     boolean turretOverride = false;
     public int START_1 = 0; //encoder position (ticks)
     //public int CLOSE_2 = 150;
-    public int SHOOT_3 = 1000; //encoder position (ticks)
+    public int SHOOT_3 = 1000; //encoder position (ticks) //no more than 1100ajust
     //public int TRANSFER_TOLERANCE = 1;
     public int transferState = 1;
     public int launcherVelocityIncrement = 50;
@@ -209,14 +209,6 @@ public class QualTeleop extends OpMode {
             }
         }
 
-        if (servoForPollen) {
-            robot.launchServo.setPosition(0.04);
-        } else {
-            robot.launchServo.setPosition(0.27);
-        }
-        if (gamepad1.dpadDownWasPressed()) {
-            servoForPollen = !servoForPollen;
-        }
 
     ///TURRET
         // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter-clockwise or clockwise)
