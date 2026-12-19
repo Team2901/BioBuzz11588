@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
-@TeleOp
+@TeleOp(name = "LauncherTest", group = "test")
 public class LauncherTest extends OpMode {
     Hardware robot = new Hardware();
 
@@ -17,7 +17,7 @@ public class LauncherTest extends OpMode {
     // Transfer variables
     public int transferState = 1; // holds transfer positions 1-3, meaning the buttons (defined later) check which one is next
     public static final int TRANSFER_TOLERANCE = 10;
-    public static final double TRANSFER_POWER_MULTIPLIER = 1;
+    public static double TRANSFER_POWER_MULTIPLIER = 1;
     public static final int START_1 = 0;
     public static final int CLOSE_2 = 115;
     public static final int SHOOT_3 = 1050;
@@ -38,6 +38,9 @@ public class LauncherTest extends OpMode {
         telemetry.addData("X (□)", "transfer pos 2 & 3");
         telemetry.addData("A (х)", "pollen position"); // min
         telemetry.addData("Y (△)", "nectar position"); // max
+        telemetry.addLine("Gamepad 2");
+        telemetry.addLine("Y increase power");
+        telemetry.addLine("A decrease power");
     }
 
     @Override
@@ -76,6 +79,18 @@ public class LauncherTest extends OpMode {
         }
 
         // TRANSFER
+        if (gamepad2.yWasPressed()) {
+            TRANSFER_POWER_MULTIPLIER = TRANSFER_POWER_MULTIPLIER + 0.1;
+        }
+        if (TRANSFER_POWER_MULTIPLIER > 1) {
+            TRANSFER_POWER_MULTIPLIER = 1;
+        }
+        if (gamepad2.aWasPressed()) {
+            TRANSFER_POWER_MULTIPLIER = TRANSFER_POWER_MULTIPLIER - 0.1;
+        }
+        if (TRANSFER_POWER_MULTIPLIER < 0) {
+            TRANSFER_POWER_MULTIPLIER = 0;
+        }
 
         // basically says "if at 1 and button is pressed, go to 2. If not at 1 and button is pressed, go to 1"
         if (gamepad1.xWasPressed()) { // equal to the square buttons on new controller
@@ -122,6 +137,7 @@ public class LauncherTest extends OpMode {
         robot.launchServo.setPosition(launchServoPosition);
 
         // Telemetry
+        telemetry.addData("Transfer power multiplier", TRANSFER_POWER_MULTIPLIER);
         telemetry.addData("Target launcher Velocity: ", launcherVelocity);
         telemetry.addData("Current launcher Velocity: ", robot.launcher.getVelocity());
         telemetry.addData("transfer current pos", robot.transfer.transferMotor.getCurrentPosition());
