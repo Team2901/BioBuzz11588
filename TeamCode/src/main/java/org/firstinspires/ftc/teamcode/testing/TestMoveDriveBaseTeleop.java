@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.autonomous.StateMachine.AllianceCaptainStateMachineAuto;
 import org.firstinspires.ftc.teamcode.hardware.Turret;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
@@ -35,13 +36,20 @@ public class TestMoveDriveBaseTeleop extends OpMode {
 
         if (gamepad1.a) {
             robot.moveTowardsRelField(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0), currentPose);
+        } else if (gamepad1.b) {
+            robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.START_POSE, currentPose);
+        } else if (gamepad1.y) {
+            robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.GARDEN_POSE, currentPose);
         } else {
             double forwardX = Math.cos(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
             double leftY = Math.sin(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
             robot.movePowerRelField(forwardX, leftY, -rightJoyX, currentPose.getHeading(AngleUnit.DEGREES));
         }
-        if (gamepad1.y) {
+        if (gamepad1.right_bumper) {
             robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
+        }
+        if (gamepad1.left_bumper) {
+            robot.pinpoint.resetPosAndIMU();
         }
         // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter clockwise or clockwise)
         // else if gamepad2 left stick is pressed, turn the turret to face that direction (relative to the field)

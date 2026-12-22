@@ -21,15 +21,13 @@ import java.util.ArrayList;
 public class AllianceCaptainStateMachineAuto extends OpMode {
     //TODO find where located
 
-    private final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, 63.0, -12.0, AngleUnit.DEGREES,-180);
-    private final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-62.10, AngleUnit.DEGREES,-90);
-    private final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH, 47.71, -26.22, AngleUnit.DEGREES, -90);
-    private final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,24.02,-57.11, AngleUnit.DEGREES,-90);
-    private final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-22.12,-60.84, AngleUnit.DEGREES,-90);
-    private final static boolean INTAKE_ON = true;
-    private final static boolean INTAKE_OFF = false;
-    private boolean automaticallyAdvance = false;
-
+    public final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, 63.0, -12.0, AngleUnit.DEGREES,-90);
+    public final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-60.23, AngleUnit.DEGREES,-90);
+    public final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH, 47.71, -26.22, AngleUnit.DEGREES, -90);
+    public final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,24.02,-57.11, AngleUnit.DEGREES,-90);
+    public final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-22.12,-60.84, AngleUnit.DEGREES,-90);
+    public final static boolean INTAKE_ON = true;
+    public final static boolean INTAKE_OFF = false;
 
     public Hardware robot = new Hardware();
     boolean isDebugging = false;
@@ -80,14 +78,7 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         telemetry.addData("Current State", stateMachine.getState());
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-        if (gamepad1.xWasPressed()) {
-            automaticallyAdvance = true;
-        }
-        boolean canContinue = gamepad1.bWasPressed() || automaticallyAdvance || !isDebugging;
-        if (isDebugging) {
-            telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
-            telemetry.addData("Automatically Advance", automaticallyAdvance);
-        }
+        boolean canContinue = gamepad1.bWasPressed() || !isDebugging;
         stateMachine.update(canContinue);
         robot.genValues();
     }
@@ -139,7 +130,7 @@ class MoveToState extends BaseAbstractState {
         if (intakeOn && ! robot.isDriveBusy()) {
             robot.intake.setPower(0);
         }
-        return !robot.isDriveBusy();
+        return !robot.isDriveBusy() || done;
     }
 }
 

@@ -53,9 +53,11 @@ public class Hardware {
     RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
 
     public GoBildaPinpointDriver pinpoint;
-    private static final double pinpointXOffsetMM = 0;
-    private static final double pinpointYOffsetMM = 0;
+    private static final double pinpointXOffsetCM = 22;
 
+    private static final double pinpointYOffsetCM = 6;
+
+    public double drivePowerMultiplier = 0.7;
 
     public static final double MAX_POWER = 1.0;
     public static final double MIN_STALL_POWER = 0.01;
@@ -285,7 +287,7 @@ public class Hardware {
          *  The Y pod offset refers to how far forwards from the tracking point the Y (strafe) odometry pod is.
          *  Forward of center is a positive number, backwards is a negative number.
          */
-        pinpoint.setOffsets(pinpointXOffsetMM, pinpointYOffsetMM, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        pinpoint.setOffsets(pinpointXOffsetCM, pinpointYOffsetCM, DistanceUnit.CM); //these are tuned for 3110-0002-0001 Product Insight #1
 
         /*
          * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
@@ -522,10 +524,10 @@ public class Hardware {
      */
     public void movePowerRelRobot(double xPowerRelRobot, double yPowerRelRobot, double counterClockwisePower) {
         // Step 1. Calculate the power needed for each motor
-        double frontLeftPower = xPowerRelRobot + yPowerRelRobot - counterClockwisePower;
-        double frontRightPower = xPowerRelRobot - yPowerRelRobot + counterClockwisePower;
-        double backLeftPower = xPowerRelRobot - yPowerRelRobot - counterClockwisePower;
-        double backRightPower = xPowerRelRobot + yPowerRelRobot + counterClockwisePower;
+        double frontLeftPower = (xPowerRelRobot + yPowerRelRobot - counterClockwisePower)*drivePowerMultiplier;
+        double frontRightPower = (xPowerRelRobot - yPowerRelRobot + counterClockwisePower)*drivePowerMultiplier;
+        double backLeftPower = (xPowerRelRobot - yPowerRelRobot - counterClockwisePower)*drivePowerMultiplier;
+        double backRightPower = (xPowerRelRobot + yPowerRelRobot + counterClockwisePower)*drivePowerMultiplier;
 
         // Step 2. Scale the power to remaining in [-1, 1].
         // If any power is outside -1 to 1, scale all four down by the same amount

@@ -1,11 +1,6 @@
 package org.firstinspires.ftc.teamcode.autonomous.StateMachine;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierLine;
-import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.Path;
-import com.pedropathing.paths.PathBuilder;
-import com.pedropathing.paths.PathChain;
 
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
@@ -123,68 +118,6 @@ public class StateMachine {
         @Override
         public boolean isEnded() {
             return !robot.isDriveBusy();
-        }
-    }
-
-    static class PedroPathingMove extends State {
-        Follower follower;
-        Pose targetPose;
-        Double timeOutConstraint;
-        Double translationalConstraint;
-        Double velocityConstraint;
-        Double headingConstraint;
-        Double tValueConstraint;
-        static PedroPathingMove createWithTimeOutConstrain(Follower _follower, Pose _targetPose, double _timeOutConstraint){
-            PedroPathingMove path = new PedroPathingMove(_follower, _targetPose);
-            path.timeOutConstraint = _timeOutConstraint;
-            return path;
-        }
-        public PedroPathingMove(Follower _follower, Pose _targetPose){
-            follower = _follower;
-            targetPose = _targetPose;
-            tValueConstraint = 0.995;
-            velocityConstraint = 0.1;
-            translationalConstraint = 0.1;
-            headingConstraint = 0.007;
-            timeOutConstraint = 200.0;
-        }
-        @Override
-        public void enter() {
-            PathBuilder builder;
-            Supplier<PathChain> pathChain;
-            builder =follower.pathBuilder() //120, 120, 45
-                    .addPath(new Path(new BezierLine(follower::getPose, targetPose)))
-                    .setLinearHeadingInterpolation(follower.getHeading(), targetPose.getHeading());
-            if(timeOutConstraint != null){
-                builder.setTimeoutConstraint(timeOutConstraint);
-            }
-            if(translationalConstraint != null){
-                builder.setTranslationalConstraint(translationalConstraint);
-            }
-            if(velocityConstraint != null){
-                builder.setVelocityConstraint(velocityConstraint);
-            }
-            if(headingConstraint != null){
-                builder.setHeadingConstraint(headingConstraint);
-            }
-            if(tValueConstraint != null){
-                builder.setTValueConstraint(tValueConstraint);
-            }
-            pathChain = builder::build;
-            follower.followPath(pathChain.get(), false);
-            follower.setMaxPower(0.75);
-
-        }
-
-        @Override
-        public boolean isEnded() {
-            return !follower.isBusy();
-        }
-
-        @Override
-        public void update() {
-            super.update();
-            follower.update();
         }
     }
 }
