@@ -53,9 +53,9 @@ public class Hardware {
     RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
 
     public GoBildaPinpointDriver pinpoint;
-    private static final double pinpointXOffsetCM = 22;
+    private static final double pinpointXOffsetInches = 7.861853881330424;
 
-    private static final double pinpointYOffsetCM = 6;
+    private static final double pinpointYOffsetInches = 2.133348998364116;
 
     public double drivePowerMultiplier = 0.7;
 
@@ -287,7 +287,7 @@ public class Hardware {
          *  The Y pod offset refers to how far forwards from the tracking point the Y (strafe) odometry pod is.
          *  Forward of center is a positive number, backwards is a negative number.
          */
-        pinpoint.setOffsets(pinpointXOffsetCM, pinpointYOffsetCM, DistanceUnit.CM); //these are tuned for 3110-0002-0001 Product Insight #1
+        pinpoint.setOffsets(pinpointXOffsetInches, pinpointYOffsetInches, DistanceUnit.INCH); //these are tuned for 3110-0002-0001 Product Insight #1
 
         /*
          * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
