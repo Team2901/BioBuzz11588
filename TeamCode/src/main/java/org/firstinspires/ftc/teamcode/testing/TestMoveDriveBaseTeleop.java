@@ -40,6 +40,12 @@ public class TestMoveDriveBaseTeleop extends OpMode {
             robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.START_POSE, currentPose);
         } else if (gamepad1.y) {
             robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.GARDEN_POSE, currentPose);
+        } else if (gamepad1.x) {
+            robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.NEAR_SHOOTING_POSE, currentPose);
+        }else if (gamepad1.dpad_down) {
+            robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.NEAR_FLOWER_POSE, currentPose);
+        } else if (gamepad1.dpad_right) {
+            robot.moveTowardsRelField(AllianceCaptainStateMachineAuto.PARKING_POSE, currentPose);
         } else {
             double forwardX = Math.cos(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;
             double leftY = Math.sin(Math.toRadians(leftJoyAngleDegrees)) * leftJoyRadius;

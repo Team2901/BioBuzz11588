@@ -21,11 +21,11 @@ import java.util.ArrayList;
 public class AllianceCaptainStateMachineAuto extends OpMode {
     //TODO find where located
 
-    public final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, 63.0, -12.0, AngleUnit.DEGREES,-90);
-    public final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH,61.16,-60.23, AngleUnit.DEGREES,-90);
+    public final static Pose2D START_POSE = new Pose2D(DistanceUnit.INCH, 63.0, -12.0, AngleUnit.DEGREES, -90);
+    public final static Pose2D GARDEN_POSE = new Pose2D(DistanceUnit.INCH, 61.16, -60.23, AngleUnit.DEGREES, -90);
     public final static Pose2D NEAR_SHOOTING_POSE = new Pose2D(DistanceUnit.INCH, 47.71, -26.22, AngleUnit.DEGREES, -90);
-    public final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH,24.02,-57.11, AngleUnit.DEGREES,-90);
-    public final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH,-22.12,-60.84, AngleUnit.DEGREES,-90);
+    public final static Pose2D NEAR_FLOWER_POSE = new Pose2D(DistanceUnit.INCH, 24.02, -57.11, AngleUnit.DEGREES, -90);
+    public final static Pose2D PARKING_POSE = new Pose2D(DistanceUnit.INCH, -22.12, -60.84, AngleUnit.DEGREES, -90);
     public final static boolean INTAKE_ON = true;
     public final static boolean INTAKE_OFF = false;
 
@@ -51,11 +51,11 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
     public void init() {
         robot.init(hardwareMap, telemetry);
         robot.pinpoint.setPosition(START_POSE);
-        MoveToState moveToGarden = new MoveToState(robot,gamepad1,telemetry,GARDEN_POSE,"GardenPose", INTAKE_ON);
-        ShootBallsState shootBalls = new ShootBallsState(robot,gamepad1,telemetry);
-        MoveToState moveToNearShootingPose = new MoveToState(robot,gamepad1,telemetry,NEAR_SHOOTING_POSE, "Avoid contact near flower", INTAKE_ON);
-        MoveToState moveToNearFlower = new MoveToState(robot,gamepad1,telemetry,NEAR_FLOWER_POSE, "Near flower", INTAKE_ON);
-        MoveToState moveToParkingZone = new MoveToState(robot,gamepad1,telemetry,PARKING_POSE, "Parking zone ", INTAKE_OFF);
+        MoveToState moveToGarden = new MoveToState(robot, gamepad1, telemetry, GARDEN_POSE, "GardenPose", INTAKE_ON);
+        ShootBallsState shootBalls = new ShootBallsState(robot, gamepad1, telemetry);
+        MoveToState moveToNearShootingPose = new MoveToState(robot, gamepad1, telemetry, NEAR_SHOOTING_POSE, "Avoid contact near flower", INTAKE_ON);
+        MoveToState moveToNearFlower = new MoveToState(robot, gamepad1, telemetry, NEAR_FLOWER_POSE, "Near flower", INTAKE_ON);
+        MoveToState moveToParkingZone = new MoveToState(robot, gamepad1, telemetry, PARKING_POSE, "Parking zone ", INTAKE_OFF);
 
         ArrayList<State> listOfStates = new ArrayList<State>();
         listOfStates.add(shootBalls);
@@ -68,6 +68,7 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         listOfStates.add(moveToParkingZone);
         stateMachine = new StateMachine(listOfStates);
     }
+
     @Override
     public void start() {
         stateMachine.start();
@@ -83,20 +84,18 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
         robot.genValues();
     }
 }
+
 class MoveToState extends BaseAbstractState {
     String label;
     Pose2D pose;
-    private boolean intakeOn;
     ElapsedTime timer = new ElapsedTime(0);
+    private final boolean intakeOn;
 
-    public MoveToState(Hardware robot,Gamepad gamepad1, Telemetry telemetry, Pose2D pose, String label, boolean intakeOn) {
+    public MoveToState(Hardware robot, Gamepad gamepad1, Telemetry telemetry, Pose2D pose, String label, boolean intakeOn) {
         super(robot, gamepad1, telemetry);
         this.label = label;
         this.pose = pose;
         this.intakeOn = intakeOn;
-
-
-
     }
 
     @NonNull
@@ -110,8 +109,7 @@ class MoveToState extends BaseAbstractState {
         if (timer.seconds() > 5) {
             done = true;
             telemetry.addLine("Too much time on state continuing to next.");
-        }
-        else {
+        } else {
             Pose2D currentPose = this.robot.pinpoint.getPosition();
             robot.moveTowardsRelField(this.pose, currentPose);
         }
@@ -127,7 +125,7 @@ class MoveToState extends BaseAbstractState {
 
     @Override
     public boolean isEnded() {
-        if (intakeOn && ! robot.isDriveBusy()) {
+        if (intakeOn && !robot.isDriveBusy()) {
             robot.intake.setPower(0);
         }
         return !robot.isDriveBusy() || done;
@@ -157,9 +155,10 @@ class ShootBallsState extends BaseAbstractState {
         } else {
             double countdown = 5 - timer.seconds();
             telemetry.addLine(String.format("Balls will be done shooting in %f seconds.", countdown));
-
         }
-    }    @Override
+    }
+
+    @Override
     public void enter() {
         done = false;
         robot.launcher.setPower(1);
@@ -169,7 +168,7 @@ class ShootBallsState extends BaseAbstractState {
 
     @Override
     public boolean isEnded() {
-        if (! robot.transfer.isMoving()) {
+        if (!robot.transfer.isMoving()) {
             robot.transfer.goToStart();
         }
         if (done) {
