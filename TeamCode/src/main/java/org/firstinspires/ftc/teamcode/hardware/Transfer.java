@@ -62,6 +62,10 @@ public class Transfer {
     public boolean checkInBounds(int i){
         return i >= 0 && i < positions.size();
     }
+
+    /**
+     * Moves transfer motor to next position in the positions list.
+     */
     public void moveToNext(){
         moveToN(positionIndex+1);
     }
