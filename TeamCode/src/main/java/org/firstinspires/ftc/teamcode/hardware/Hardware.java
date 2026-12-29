@@ -24,7 +24,9 @@ import java.util.ArrayList;
 
 @Configurable
 public class Hardware {
-    public final static String COACH_BOT = "coachbot 2901 26-27";
+    String configurationName = "";
+
+    public final static String COACH_BOT = "coachbot";
     //Config comments updated 10/12/26
     public final static double DRIVE_MOTOR_STALL_POWER = 0.01;
     public DcMotorEx frontLeft; // EH - 0
@@ -117,6 +119,12 @@ public class Hardware {
     }
 
     public void init(HardwareMap hardwareMap, Telemetry _telemetry) {
+        /* This may not be necessary, but exists so that when using coachbot the wheels go
+         * in the correct direction. The reveres wheels may need to change as the drive base
+         * changes.
+         */
+        configurationName = ConfigUtilities.getRobotConfigurationName();
+
         telemetry = _telemetry;
         turret = new Turret(hardwareMap, _telemetry);
         ArrayList<TransferPosition> positions = new ArrayList<>();
@@ -213,14 +221,12 @@ public class Hardware {
         launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // launcher floats so it strain the motor when spinning down
         transfer.transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        /* This may not be necessary, but exists so that when using coachbot the wheels go
-         * in the correct direction. The reveres wheels may need to change as the drive base
-         * changes.
-         */
-        String configurationName = ConfigUtilities.getRobotConfigurationName();
         if (configurationName.equals(COACH_BOT)) {
             frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
             backRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        } else if (configurationName.contains("2901")){
+            frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+            backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         } else {
             frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
             backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -279,6 +285,20 @@ public class Hardware {
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         /*
+         * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
+         * the goBILDA_SWINGARM_POD, or the goBILDA_4_BAR_POD.
+         * If you're using another kind of odometry pod, uncomment setEncoderResolution and input the
+         * number of ticks per unit of your odometry pod.  For example:
+         *     pinpoint.setEncoderResolution(13.26291192, DistanceUnit.MM);
+         */
+
+        /*
+         * Set the direction that each of the two odometry pods count. The X (forward) pod should
+         * increase when you move the robot forward. And the Y (strafe) pod should increase when
+         * you move the robot to the left.
+         */
+
+        /*
          *  Set the odometry pod positions relative to the point that you want the position to be measured from.
          *
          *  The X pod offset refers to how far sideways from the tracking point the X (forward) odometry pod is.
@@ -287,24 +307,19 @@ public class Hardware {
          *  The Y pod offset refers to how far forwards from the tracking point the Y (strafe) odometry pod is.
          *  Forward of center is a positive number, backwards is a negative number.
          */
-        pinpoint.setOffsets(pinpointXOffsetInches, pinpointYOffsetInches, DistanceUnit.INCH); //these are tuned for 3110-0002-0001 Product Insight #1
-
-        /*
-         * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
-         * the goBILDA_SWINGARM_POD, or the goBILDA_4_BAR_POD.
-         * If you're using another kind of odometry pod, uncomment setEncoderResolution and input the
-         * number of ticks per unit of your odometry pod.  For example:
-         *     pinpoint.setEncoderResolution(13.26291192, DistanceUnit.MM);
-         */
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
-        /*
-         * Set the direction that each of the two odometry pods count. The X (forward) pod should
-         * increase when you move the robot forward. And the Y (strafe) pod should increase when
-         * you move the robot to the left.
-         */
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-
+        if (configurationName.equals(COACH_BOT)) {
+            pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD); // TODO
+            pinpoint.setOffsets(0, 0, DistanceUnit.INCH); // TODO
+            pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        } else if (configurationName.contains("2901")){
+            pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+            pinpoint.setOffsets(5.0425948096658795, -6.6030262022224555, DistanceUnit.INCH);
+            pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        } else {
+            pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+            pinpoint.setOffsets(pinpointXOffsetInches, pinpointYOffsetInches, DistanceUnit.INCH);
+            pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        }
         /*
          * Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
          * The IMU will automatically calibrate when first powered on, but recalibrating before running
@@ -523,6 +538,12 @@ public class Hardware {
      * @param counterClockwisePower power to apply to rotation, -1 to 1; positive turns counter-clockwise.
      */
     public void movePowerRelRobot(double xPowerRelRobot, double yPowerRelRobot, double counterClockwisePower) {
+
+        if (configurationName.contains("2901")){
+            // 2901 wheel orientation is reversed
+            yPowerRelRobot = -yPowerRelRobot;
+        }
+
         // Step 1. Calculate the power needed for each motor
         double frontLeftPower = (xPowerRelRobot + yPowerRelRobot - counterClockwisePower)*drivePowerMultiplier;
         double frontRightPower = (xPowerRelRobot - yPowerRelRobot + counterClockwisePower)*drivePowerMultiplier;

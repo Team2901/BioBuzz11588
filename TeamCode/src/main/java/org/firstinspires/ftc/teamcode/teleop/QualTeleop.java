@@ -127,6 +127,7 @@ public class QualTeleop extends OpMode {
 
         if (gamepad1.dpadUpWasPressed()) {
             robot.imu.resetYaw();
+            robot.pinpoint.resetPosAndIMU();
         }
 
     ///LAUNCH SERVO
