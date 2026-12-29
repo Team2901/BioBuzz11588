@@ -13,9 +13,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
+import org.firstinspires.ftc.teamcode.hardware.Transfer;
 
 @TeleOp(name = "QualTeleopV2")
 public class QualTeleop extends OpMode {
+    // TODO: Clean up commented variables (please)
     public Hardware robot = new Hardware();
     private Limelight3A limelight3A;
     boolean reversed = false;
@@ -24,9 +26,10 @@ public class QualTeleop extends OpMode {
     boolean intakeOn = false;
     boolean servoForPollen = true;
     boolean turretOverride = false;
+    boolean turretTestMode = false;
     public int START_1 = 0; //encoder position (ticks)
     //public int CLOSE_2 = 150;
-    public int SHOOT_3 = 1000; //encoder position (ticks) //no more than 1100ajust
+    public int SHOOT_3 = 1000; //encoder position (ticks) //no more than 1100 adjust
     //public int TRANSFER_TOLERANCE = 1;
     public int transferState = 1;
     public int launcherVelocityIncrement = 50;
@@ -34,7 +37,6 @@ public class QualTeleop extends OpMode {
     public int turretPositionIncrement = 50; // How many encoder ticks per button press
     public double turretPower = 0.35; //35% of full power
     //public boolean robotRelativeDrive = false;
-
 
     public void help() {
         //telemetry.addData("position ", String.format("x=%.2f, y=%.2f, angle=%.2f", follower.getPose().getX(), follower.getPose().getY(), Math.toDegrees(follower.getPose().getHeading())));
@@ -68,12 +70,6 @@ public class QualTeleop extends OpMode {
         // it still moves instead of shifting to 1500 first
         //robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
 
-        robot.turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
-
-        robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
-        robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turret.turretMotor.setPower(turretPower);
-
         //initialize camera or throw an error if it fails.
         try {
             limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
@@ -93,13 +89,11 @@ public class QualTeleop extends OpMode {
     public void loop() {
         robot.update();
         Pose2D currentPose = robot.pinpoint.getPosition();
-        //robot.turret.update(currentPose);
 
     ///DRIVEBASE
         double leftJoyY = -gamepad1.left_stick_y;
         double leftJoyX = gamepad1.left_stick_x;
         double rightJoyX = gamepad1.right_stick_x;
-
 
         YawPitchRollAngles orientation = robot.getOrientation();
 
@@ -128,6 +122,30 @@ public class QualTeleop extends OpMode {
         if (gamepad1.dpadUpWasPressed()) {
             robot.imu.resetYaw();
             robot.pinpoint.resetPosAndIMU();
+        }
+
+        ///INTAKE
+        // If the intake is on and the button is pressed, turn intake off.
+        //if intake isn't on, turn intake on.
+        if (gamepad1.leftTriggerWasPressed()) {
+            intakeOn = !intakeOn;
+        }
+
+        if (intakeOn) {
+            robot.intake.setPower(0.95);
+        } else {
+            robot.intake.setPower(0);
+        }
+
+        //changing direction the intake spins,
+        // to either collect pollen or release pollen
+        if (gamepad1.leftBumperWasPressed()) {
+            if (reversed) {
+                robot.intake.setDirection(DcMotorSimple.Direction.FORWARD);
+            } else {
+                robot.intake.setDirection(DcMotorSimple.Direction.REVERSE);
+            }
+            reversed = !reversed;
         }
 
     ///LAUNCH SERVO
@@ -160,47 +178,74 @@ public class QualTeleop extends OpMode {
         }
 
     ///TURRET
-        // the turret moves in positive direction
-        if (gamepad2.dpadRightWasPressed()) {
-            robot.turretTargetPosition += turretPositionIncrement;
+        // Have to press to turn on AND turn off
+        // two modes can't work at same time :(
+        if (gamepad2.aWasPressed()) {
+            turretOverride = !turretOverride;
         }
-        // the turret moves in negative direction
-        if (gamepad2.dpadLeftWasPressed()) {
-            robot.turretTargetPosition -= turretPositionIncrement;
-        }
-
-        robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
-        robot.turret.turretMotor.setPower(turretPower);
-
-
-    ///INTAKE
-        // If the intake is on and the button is pressed, turn intake off.
-        //if intake isn't on, turn intake on.
-        if (gamepad1.leftTriggerWasPressed()) {
-            intakeOn = !intakeOn;
+        if (gamepad2.bWasPressed()){
+            turretTestMode = !turretTestMode;
         }
 
-        if (intakeOn) {
-            robot.intake.setPower(0.95);
-        } else {
-            robot.intake.setPower(0);
-        }
+        double joystick2Angle = Math.toDegrees(Math.atan2(-gamepad2.right_stick_y, gamepad2.right_stick_x));
 
-        //changing direction the intake spins,
-        // to either collect pollen or release pollen
-        if (gamepad1.leftBumperWasPressed()) {
-            if (reversed) {
-                robot.intake.setDirection(DcMotorSimple.Direction.FORWARD);
-            } else {
-                robot.intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        // Starts at auto target mode (the final "else") bc both modes start at false
+        // turret test mode increments turret position through ticks using dpad l & r
+        // turret override uses joysticks to determine heading
+        // works in the simulator!! robot testing needed
+        if (turretTestMode) {
+            robot.turretTargetPosition = robot.turret.turretMotor.getCurrentPosition();
+            robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
+            robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+            // the turret moves in positive direction
+            if (gamepad2.dpadRightWasPressed()) {
+                robot.turretTargetPosition += turretPositionIncrement;
             }
-            reversed = !reversed;
+            // the turret moves in negative direction
+            if (gamepad2.dpadLeftWasPressed()) {
+                robot.turretTargetPosition -= turretPositionIncrement;
+            }
+            // Ensures turret stays within safe range
+            if (robot.turretTargetPosition > 1470) {
+                robot.turretTargetPosition = 1470;
+            }
+            if (robot.turretTargetPosition < 0) {
+                robot.turretTargetPosition = 0;
+            }
+            robot.turret.turretMotor.setTargetPosition(robot.turretTargetPosition);
+            robot.turret.turretMotor.setPower(turretPower);
+        } else if (turretOverride) {
+            robot.turret.turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+            robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            robot.turret.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            if (Math.hypot(gamepad2.right_stick_x, gamepad2.right_stick_y) > 0.01) {
+                robot.turret.turnTowardsRelRobot(joystick2Angle);
+            }
+        } else {
+            robot.turret.turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+            robot.turret.turretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            robot.turret.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            robot.turret.update(currentPose);
         }
 
     ///TRANSFER
+        // TODO: Change transfer to use the class
         //Builders want just one button, not two separate ones
+        Transfer transfer = new Transfer(hardwareMap, telemetry);
+
+        if(gamepad1.rightBumperWasPressed()){
+            transfer.moveToNext();
+        }
+
+        if(gamepad1.dpadUpWasPressed()){
+            transfer.moveToPrevious();
+        }
+
+        /*
         //basically says "if at 1 and button is pressed, go to 3.
         // If not at 3 and button is pressed, go to 1"
+
         if (gamepad1.rightBumperWasPressed()) {
             if (transferState == 1) {
                 transferState = 3;
@@ -210,23 +255,9 @@ public class QualTeleop extends OpMode {
                 robot.transfer.moveTransfer(START_1);
             }
         }
+        */
 
-
-    ///TURRET
-        // if gamepad2 right stick x is pressed, turn the turret continually in that direction (counter-clockwise or clockwise)
-        // else if gamepad2 left stick is pressed, turn the turret to face that direction (relative to the field)
-        // else turn the turret to face the origin of the field (0,0,0)
-        double joystick2Angle = Math.toDegrees(Math.atan2(-gamepad2.right_stick_y, gamepad2.right_stick_x));
-        if (gamepad2.aWasPressed()) {
-            turretOverride = !turretOverride;
-        }
-        if (turretOverride) {
-            if (Math.hypot(gamepad2.right_stick_x, gamepad2.right_stick_y) > 0.01) {
-                robot.turret.turnTowardsRelRobot(joystick2Angle);
-            }
-        }
-
-
+    ///TELEMETRY
         telemetry.addData("JoystickAngle", "%.2f", joystick2Angle);
         //turret.turretMotor.setPower(gamepad2.right_stick_x);
         telemetry.addData("Right stick X", gamepad2.right_stick_x);
