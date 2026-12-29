@@ -74,7 +74,9 @@ def pedroPathingIvyVersion = '1.0.0'         // com.pedropathing:ivy - command s
 // ---- OpModes the stub SDK cannot compile: kept out of the SIMULATOR build only ----
 // (they still build and deploy on the physical robot via :TeamCode.)
 def simIncompatibleOpModes = [
-        'org/firstinspires/ftc/teamcode/cameraVisionPipelines/ConceptVisionBenchAprilTag.java'
+        'org/firstinspires/ftc/teamcode/cameraVisionPipelines/ConceptVisionBenchAprilTag.java',
+        'org/firstinspires/ftc/teamcode/pedro'
+
 ]
 
 def sharedOpModesDir = layout.buildDirectory.dir('shared-opmodes')
