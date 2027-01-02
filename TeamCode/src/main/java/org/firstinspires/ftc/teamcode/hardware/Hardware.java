@@ -60,6 +60,7 @@ public class Hardware {
     private static final double pinpointYOffsetInches = 2.133348998364116;
 
     public double drivePowerMultiplier = 0.7;
+    double turnPowerMultiplier = 0.25;
 
     public static final double MAX_POWER = 1.0;
     public static final double MIN_STALL_POWER = 0.01;
@@ -543,7 +544,7 @@ public class Hardware {
             // 2901 wheel orientation is reversed
             yPowerRelRobot = -yPowerRelRobot;
         }
-
+        counterClockwisePower = counterClockwisePower * turnPowerMultiplier;
         // Step 1. Calculate the power needed for each motor
         double frontLeftPower = (xPowerRelRobot + yPowerRelRobot - counterClockwisePower)*drivePowerMultiplier;
         double frontRightPower = (xPowerRelRobot - yPowerRelRobot + counterClockwisePower)*drivePowerMultiplier;
