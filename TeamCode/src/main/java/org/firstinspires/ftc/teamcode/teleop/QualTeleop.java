@@ -14,12 +14,16 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 import org.firstinspires.ftc.teamcode.hardware.Transfer;
+import org.firstinspires.ftc.teamcode.hardware.TransferPosition;
+
+import java.util.ArrayList;
 
 @TeleOp(name = "QualTeleopV2")
 public class QualTeleop extends OpMode {
     // TODO: Clean up commented variables (please)
     public Hardware robot = new Hardware();
     private Limelight3A limelight3A;
+    private Transfer transfer;
     boolean reversed = false;
     //double turningPower;
     boolean launcherOn = false;
@@ -27,11 +31,12 @@ public class QualTeleop extends OpMode {
     boolean servoForPollen = true;
     boolean turretOverride = false;
     boolean turretTestMode = false;
+    boolean posClose = true;
     public int START_1 = 0; //encoder position (ticks)
     //public int CLOSE_2 = 150;
     public int SHOOT_3 = 1000; //encoder position (ticks) //no more than 1100 adjust
     //public int TRANSFER_TOLERANCE = 1;
-    public int transferState = 1;
+    //public int transferState = 1;
     public int launcherVelocityIncrement = 50;
     // Turret launcher controls
     public int turretPositionIncrement = 50; // How many encoder ticks per button press
@@ -56,9 +61,12 @@ public class QualTeleop extends OpMode {
         telemetry.addData("X(□)", "makes robot move toward pos (0, 0, 0)");
         telemetry.addLine();
         telemetry.addLine("Gamepad 2");
-        telemetry.addData("Dpad Right", "increases turret position by 25");
-        telemetry.addData("Dpad Left", "decreases turret position by 25");
         telemetry.addData("X(□)", "robotRelativeDrive");
+        telemetry.addData("a","manual turret toggle (r joystick)");
+        telemetry.addData("b","increment/debug toggle");
+        telemetry.addLine("debug controls");
+        telemetry.addData("Dpad Right", "increases turret pos by 25");
+        telemetry.addData("Dpad Left", "decreases turret pos by 25");
     }
 
     @Override
@@ -69,6 +77,12 @@ public class QualTeleop extends OpMode {
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
         //robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
+        TransferPosition START = new TransferPosition("START", START_1);
+        TransferPosition SHOOT = new TransferPosition("SHOOT", SHOOT_3);
+        ArrayList<TransferPosition> positions = new ArrayList<>();
+        positions.add(START);
+        positions.add(SHOOT);
+        transfer = new Transfer(this.hardwareMap, telemetry, positions);
 
         //initialize camera or throw an error if it fails.
         try {
@@ -137,8 +151,7 @@ public class QualTeleop extends OpMode {
             robot.intake.setPower(0);
         }
 
-        //changing direction the intake spins,
-        // to either collect pollen or release pollen
+        //changing direction the intake spins to either collect pollen or release pollen
         if (gamepad1.leftBumperWasPressed()) {
             if (reversed) {
                 robot.intake.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -178,8 +191,7 @@ public class QualTeleop extends OpMode {
         }
 
     ///TURRET
-        // Have to press to turn on AND turn off
-        // two modes can't work at same time :(
+        // Have to press to turn on AND turn off (two modes can't work at same time)
         if (gamepad2.aWasPressed()) {
             turretOverride = !turretOverride;
         }
@@ -230,22 +242,16 @@ public class QualTeleop extends OpMode {
         }
 
     ///TRANSFER
-        // TODO: Change transfer to use the class
-        //Builders want just one button, not two separate ones
-        Transfer transfer = new Transfer(hardwareMap, telemetry);
-
+        //basically says "if at 1 and button is pressed, go to 3.
+        // If not at 3 and button is pressed, go to 1"
         if(gamepad1.rightBumperWasPressed()){
-            transfer.moveToNext();
-        }
-
-        if(gamepad1.dpadUpWasPressed()){
-            transfer.moveToPrevious();
+            if (posClose) {
+                transfer.moveToNext();
+            } else { transfer.moveToPrevious(); }
+            posClose = !posClose;
         }
 
         /*
-        //basically says "if at 1 and button is pressed, go to 3.
-        // If not at 3 and button is pressed, go to 1"
-
         if (gamepad1.rightBumperWasPressed()) {
             if (transferState == 1) {
                 transferState = 3;
@@ -259,7 +265,6 @@ public class QualTeleop extends OpMode {
 
     ///TELEMETRY
         telemetry.addData("JoystickAngle", "%.2f", joystick2Angle);
-        //turret.turretMotor.setPower(gamepad2.right_stick_x);
         telemetry.addData("Right stick X", gamepad2.right_stick_x);
         telemetry.addData("current pose", "(%.2f, %.2f, %.2f)",
                 currentPose.getX(DistanceUnit.INCH),
@@ -270,7 +275,6 @@ public class QualTeleop extends OpMode {
         if (llResult != null && llResult.isValid()) {
             Pose3D botPose = llResult.getBotpose_MT2();
             //double distance = getDistanceFromTag(llResult.getTa());
-            //telemetry.addData("Calculated Distance", distance);
             telemetry.addData("Target X", llResult.getTx());
             telemetry.addData("Target Area", llResult.getTa());
             telemetry.addData("BotPose", botPose.toString());
