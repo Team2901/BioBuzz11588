@@ -77,11 +77,7 @@ public class QualTeleop extends OpMode {
         //This helps so if the transfer is at 1501 (for example),
         // it still moves instead of shifting to 1500 first
         //robot.transfer.transferMotor.setTargetPositionTolerance(TRANSFER_TOLERANCE);
-        TransferPosition START = new TransferPosition("START", START_1);
-        TransferPosition SHOOT = new TransferPosition("SHOOT", SHOOT_3);
         ArrayList<TransferPosition> positions = new ArrayList<>();
-        positions.add(START);
-        positions.add(SHOOT);
         transfer = new Transfer(this.hardwareMap, telemetry, positions);
 
         //initialize camera or throw an error if it fails.
@@ -233,6 +229,8 @@ public class QualTeleop extends OpMode {
             robot.turret.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             if (Math.hypot(gamepad2.right_stick_x, gamepad2.right_stick_y) > 0.01) {
                 robot.turret.turnTowardsRelRobot(joystick2Angle);
+            } else {
+                robot.turret.turretMotor.setPower(0);
             }
         } else {
             robot.turret.turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -264,6 +262,8 @@ public class QualTeleop extends OpMode {
         */
 
     ///TELEMETRY
+        telemetry.addData("posClose", posClose);
+        telemetry.addData("transfer pos", transfer.getPosition());
         telemetry.addData("JoystickAngle", "%.2f", joystick2Angle);
         telemetry.addData("Right stick X", gamepad2.right_stick_x);
         telemetry.addData("current pose", "(%.2f, %.2f, %.2f)",
