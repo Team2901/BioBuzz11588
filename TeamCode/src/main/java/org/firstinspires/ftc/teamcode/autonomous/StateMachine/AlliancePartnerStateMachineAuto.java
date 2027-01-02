@@ -31,13 +31,27 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     private final static boolean INTAKE_ON = true;
     private final static boolean INTAKE_OFF = false;
 
-    private boolean automaticallyAdvance = false;
+    private boolean isDebugging = false;
     public Hardware robot = new Hardware();
     StateMachine stateMachine;
 
     @Override
     public void start() {
         stateMachine.start();
+    }
+
+    @Override
+    public void init_loop() {
+        super.init_loop();
+        telemetry.addData("isDebugging", isDebugging);
+        telemetry.addLine("Press Y to debug.");
+        telemetry.addLine("Press A to skip debug.");
+        if (gamepad1.yWasPressed()) {
+            isDebugging = true;
+        }
+        if (gamepad1.aWasPressed()) {
+            isDebugging = false;
+        }
     }
 
     @Override
@@ -63,14 +77,12 @@ public class AlliancePartnerStateMachineAuto extends OpMode {
     @Override
     public void loop() {
         telemetry.addData("Current State", stateMachine.getState());
+        if (isDebugging){
+            telemetry.addLine("Press B to continue");
+        }
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
-        if (gamepad1.xWasPressed()) {
-            automaticallyAdvance = true;
-        }
-        boolean canContinue = gamepad1.xWasPressed() || automaticallyAdvance;
-        telemetry.addLine("Select X to automatically advance between states, or press B to advance state by state. ");
-        telemetry.addData("Automatically Advance", automaticallyAdvance);
+        boolean canContinue = gamepad1.bWasPressed() || !isDebugging;
         stateMachine.update(canContinue);
         robot.genValues();
     }

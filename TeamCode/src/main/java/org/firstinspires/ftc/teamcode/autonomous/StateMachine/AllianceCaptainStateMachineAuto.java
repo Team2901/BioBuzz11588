@@ -77,6 +77,9 @@ public class AllianceCaptainStateMachineAuto extends OpMode {
     @Override
     public void loop() {
         telemetry.addData("Current State", stateMachine.getState());
+        if (isDebugging){
+            telemetry.addLine("Press B to continue");
+        }
         robot.pinpoint.update();
         robot.turret.update(robot.pinpoint.getPosition());
         boolean canContinue = gamepad1.bWasPressed() || !isDebugging;
@@ -106,13 +109,8 @@ class MoveToState extends BaseAbstractState {
 
     @Override
     public void update() {
-        if (timer.seconds() > 5) {
-            done = true;
-            telemetry.addLine("Too much time on state continuing to next.");
-        } else {
-            Pose2D currentPose = this.robot.pinpoint.getPosition();
-            robot.moveTowardsRelField(this.pose, currentPose);
-        }
+        Pose2D currentPose = this.robot.pinpoint.getPosition();
+        robot.moveTowardsRelField(this.pose, currentPose);
     }
 
     @Override
@@ -125,10 +123,18 @@ class MoveToState extends BaseAbstractState {
 
     @Override
     public boolean isEnded() {
+        if (timer.seconds() > 5) {
+            telemetry.addLine("Too much time on state continuing to next.");
+            return true;
+        }
+        return !robot.isDriveBusy();
+    }
+
+    @Override
+    public void leaving() {
         if (intakeOn && !robot.isDriveBusy()) {
             robot.intake.setPower(0);
         }
-        return !robot.isDriveBusy() || done;
     }
 }
 
@@ -151,7 +157,6 @@ class ShootBallsState extends BaseAbstractState {
     public void update() {
         if (timer.seconds() > 5) {
             telemetry.addLine("Shoot balls.");
-            done = true;
         } else {
             double countdown = 5 - timer.seconds();
             telemetry.addLine(String.format("Balls will be done shooting in %f seconds.", countdown));
@@ -160,7 +165,6 @@ class ShootBallsState extends BaseAbstractState {
 
     @Override
     public void enter() {
-        done = false;
         robot.launcher.setPower(1);
         robot.transfer.goToEnd();
         timer.reset();
@@ -168,13 +172,13 @@ class ShootBallsState extends BaseAbstractState {
 
     @Override
     public boolean isEnded() {
-        if (!robot.transfer.isMoving()) {
-            robot.transfer.goToStart();
-        }
-        if (done) {
-            robot.launcher.setPower(0);
-        }
-        return done;
+        return timer.seconds() > 5;
     }
 
+    @Override
+    public void leaving() {
+        super.leaving();
+        robot.launcher.setPower(0);
+        robot.transfer.goToStart();
+    }
 }

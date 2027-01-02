@@ -6,7 +6,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
 public abstract class BaseAbstractState extends State {
-    public boolean done;
     public Gamepad gamepad1;
     public Telemetry telemetry;
     public Hardware robot;
